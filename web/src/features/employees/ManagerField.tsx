@@ -33,6 +33,7 @@ export function ManagerField({
     return () => clearTimeout(timer);
   }, [text]);
 
+  const typing = text.trim().length >= 2 && text !== selected?.full_name;
   const searching = term.length >= 2 && term !== selected?.full_name;
   const { data, isFetching } = useQuery({
     queryKey: ["employees", "manager-search", term],
@@ -64,7 +65,7 @@ export function ManagerField({
         onChange(person.id);
       }}
       isInvalid={Boolean(error)}
-      allowsEmptyCollection={searching}
+      allowsEmptyCollection={typing}
       menuTrigger="input"
     >
       <Label className={styles.label}>Reports to</Label>
@@ -77,7 +78,7 @@ export function ManagerField({
       <FieldError className={styles.error}>{error}</FieldError>
       <Popover className={styles.popover}>
         <ListBox className={styles.listbox} renderEmptyState={() => (
-          <div className={styles.option}>{isFetching ? "Searching…" : "No one matches"}</div>
+          <div className={styles.option}>{isFetching || !searching || term !== text.trim() ? "Searching…" : "No one matches"}</div>
         )}>
           {(person: (typeof people)[number]) => (
             <ListBoxItem id={String(person.id)} className={styles.option} textValue={person.full_name}>
