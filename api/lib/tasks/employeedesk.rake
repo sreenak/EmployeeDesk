@@ -39,6 +39,7 @@ namespace :employeedesk do
       gen.().each(count).each_slice(1_000) do |rows|
         Employee.insert_all(rows.map { |r| r.to_h.merge(created_at: now, updated_at: now) })
       end
+      DataVersion.bump!
     end
 
     results["COPY (Seeding::Loader)"] = Seeding::Loader.call(count: count).seconds
@@ -46,5 +47,43 @@ namespace :employeedesk do
     width = results.keys.map(&:length).max
     puts "Seeding #{count} employees"
     results.each { |name, secs| puts format("  %-#{width}s %8.3fs", name, secs) }
+  end
+end
+
+namespace :employeedesk do
+  desc "Time every read endpoint in-process: uncached, cached, and 304 revalidation (RUNS, default 30)"
+  task benchmark_api: :environment do
+    require "benchmark"
+    runs = Integer(ENV.fetch("RUNS", 30))
+    session = ActionDispatch::Integration::Session.new(Rails.application)
+    session.host! "localhost"
+    first_id = Employee.minimum(:id)
+    paths = {
+      "overview" => "/api/insights/overview",
+      "country + job title" => "/api/insights/countries/IN?job_title=Software%20Engineer",
+      "compare role" => "/api/insights/roles?job_title=Software%20Engineer",
+      "pay review" => "/api/insights/pay_review?direction=below&limit=25",
+      "employees page 1" => "/api/employees",
+      "employees search" => "/api/employees?q=kim",
+      "employees filter+sort p10" => "/api/employees?country=IN&sort=salary&direction=desc&page=10",
+      "employee detail" => "/api/employees/#{first_id}",
+      "meta" => "/api/meta"
+    }
+    median = ->(times) { times.sort[times.size / 2] }
+    time = ->(&blk) { Benchmark.realtime(&blk) * 1000 }
+
+    puts format("%-28s %11s %11s %11s %9s %9s", "endpoint", "uncached ms", "cached ms", "304 ms", "JSON KB", "gzip KB")
+    paths.each do |name, path|
+      3.times { session.get(path) }
+      uncached = Array.new(runs) { Rails.cache.clear; time.() { session.get(path) } }
+      session.get(path)
+      etag = session.response.headers["ETag"]
+      raw = session.response.body.bytesize / 1024.0
+      cached = Array.new(runs) { time.() { session.get(path) } }
+      not_modified = Array.new(runs) { time.() { session.get(path, headers: { "If-None-Match" => etag }) } }
+      session.get(path, headers: { "Accept-Encoding" => "gzip" })
+      gzip = session.response.body.bytesize / 1024.0
+      puts format("%-28s %11.1f %11.1f %11.1f %9.1f %9.1f", name, median.(uncached), median.(cached), median.(not_modified), raw, gzip)
+    end
   end
 end
