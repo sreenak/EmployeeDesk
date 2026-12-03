@@ -11,9 +11,9 @@ React Aria Components · TanStack Query · Observable Plot · Docker
 
 ## Demo video
 
-[![Watch the 2:40 walkthrough](docs/demo/poster.png)](docs/demo/employeedesk-demo.mp4)
+[![Watch the 2:47 walkthrough](docs/demo/poster.png)](docs/demo/employeedesk-demo.mp4)
 
-**[▶ Watch the walkthrough (2 min 40 s, MP4)](docs/demo/employeedesk-demo.mp4)**: overview, countries,
+**[▶ Watch the walkthrough (2 min 47 s, MP4)](docs/demo/employeedesk-demo.mp4)**: overview, countries,
 the average salary for a job title, search and filters, adding an employee (with validation), their pay
 position, editing a salary, pay review, comparing roles and deleting. It is recorded from the running
 app by [`scripts/record_demo.py`](scripts/record_demo.py), so it can be re-recorded after any change.
@@ -27,6 +27,7 @@ app by [`scripts/record_demo.py`](scripts/record_demo.py), so it can be re-recor
 | Min / max / average salary in a country | **Countries**, each **country** page (stat tiles), and the **Overview** table |
 | Average salary for a job title in a country | **Country** page → *Average salary for a job title* |
 | Other useful metrics | Median and quartiles, salary distribution, pay bands per role and department, payroll, headcount by country and department, **compare roles** across countries in USD, **compa-ratio** and percentile per employee, **pay review** of people paid ≥20% below/above peers |
+| HR portal, signed-in user | No login form (auth is out of scope); the portal shows the signed-in HR manager in the sidebar and greets them on the overview. Set `NEXT_PUBLIC_HR_NAME`, `_TITLE`, `_TEAM`, `_EMAIL` at build time to change it |
 | Seed 10,000 employees fast | `bin/rails db:seed`: Postgres `COPY`, deterministic, idempotent, **~0.5 s** |
 
 | Countries | Country insights |
@@ -104,7 +105,7 @@ Names are combinations of `api/db/seeds/data/first_names.txt` and
 
 ```bash
 cd api && bin/rails test     # 62 tests: models, API, insights (hand-checked numbers), caching, seeding
-cd web && npm test           # 33 tests: formatting, chart geometry, components, form + schema, API client
+cd web && npm test           # 36 tests: formatting, chart geometry, components, form + schema, API client, session
 ```
 
 CI runs both, plus a type check, a production build and a timed seed

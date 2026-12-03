@@ -77,7 +77,8 @@ with sync_playwright() as p:
 
     # 1. Overview
     page.goto(BASE + "/"); page.wait_for_load_state("networkidle"); pause(800)
-    caption("EmployeeDesk: salary management for an HR manager. 10,000 employees in 10 countries.", 3600)
+    caption("EmployeeDesk: the HR portal for salary management. Ananya, the HR manager, is signed in (bottom left).", 4200)
+    caption("10,000 employees in 10 countries.", 2400)
     page.mouse.move(700, 180, steps=12)
     caption("Summary tiles: headcount, payroll, median salary, and how many people need a pay review.", 3600)
     scroll(420)
