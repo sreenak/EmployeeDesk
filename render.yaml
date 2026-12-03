@@ -1,0 +1,35 @@
+# Render Blueprint: Postgres + Rails API + Next.js UI, all on the free plan.
+# Render dashboard -> New -> Blueprint -> pick this repository -> Apply.
+services:
+  - type: web
+    name: compa-api
+    runtime: docker
+    plan: free
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: compa-db
+          property: connectionString
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: SEED_IF_EMPTY
+        value: "true"
+
+  - type: web
+    name: compa-web
+    runtime: docker
+    plan: free
+    rootDir: web
+    dockerfilePath: ./Dockerfile
+    envVars:
+      # Public URL of compa-api; used at build time for the /api proxy.
+      # If Render gives the API a different hostname, update this and redeploy.
+      - key: API_URL
+        value: https://compa-api.onrender.com
+
+databases:
+  - name: compa-db
+    plan: free
