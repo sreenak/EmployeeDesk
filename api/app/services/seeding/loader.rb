@@ -30,6 +30,7 @@ module Seeding
           Country.sync_reference!
           connection.execute("TRUNCATE employees RESTART IDENTITY")
           copy_rows(generator)
+          DataVersion.bump! # COPY bypasses model callbacks
         end
         connection.execute("ANALYZE employees") # fresh planner statistics for the insight queries
       end

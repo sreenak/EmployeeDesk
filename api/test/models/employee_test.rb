@@ -75,6 +75,26 @@ class EmployeeTest < ActiveSupport::TestCase
     assert_equal 2, Employee.search("").count
   end
 
+  test "an employee code finds exactly that person, in any common format" do
+    asha = create_employee(full_name: "Asha Rao")
+    code_number = asha.id
+    ["EMP-#{format('%06d', code_number)}", "emp#{code_number}", code_number.to_s].each do |term|
+      assert_equal [asha], Employee.search(term).to_a, "searching #{term.inspect}"
+    end
+  end
+
+  test "data version increases on create, update and delete, and never repeats" do
+    v1 = Employee.data_version
+    employee = create_employee
+    v2 = Employee.data_version
+    employee.update!(salary: employee.salary + 1)
+    v3 = Employee.data_version
+    employee.destroy!
+    v4 = Employee.data_version
+    assert_equal [v1, v2, v3, v4], [v1, v2, v3, v4].sort
+    assert_equal 4, [v1, v2, v3, v4].uniq.size
+  end
+
   test "search treats % and _ literally" do
     create_employee(full_name: "Asha Rao")
     assert_empty Employee.search("%").to_a

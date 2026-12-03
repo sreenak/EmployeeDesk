@@ -1,11 +1,14 @@
 module Api
   class EmployeesController < ApplicationController
     include Paginates
+    include CachedJson
 
     PERMITTED = %i[full_name email job_title department country_code salary employment_type hired_on].freeze
 
     # GET /api/employees?q=&country=&job_title=&department=&employment_type=&sort=&direction=&page=&per_page=
     def index
+      return unless stale?(etag: ["employees", request.query_parameters.sort, data_version])
+
       records, meta = paginate(filtered_scope)
       render json: { data: EmployeeSerializer.many(records), meta: meta }
     end
@@ -13,6 +16,9 @@ module Api
     # GET /api/employees/:id — includes where the person sits in their pay band
     def show
       employee = Employee.includes(:country).find(params[:id])
+      # pay position depends on the whole peer group, so key on the data version
+      return unless stale?(etag: ["employee", employee.id, data_version])
+
       render json: {
         data: EmployeeSerializer.new(employee).as_json,
         pay_position: Insights::PayPosition.new(employee).call

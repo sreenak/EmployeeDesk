@@ -19,6 +19,12 @@ class SeedingLoaderTest < ActiveSupport::TestCase
     assert_equal first_run, Employee.order(:id).pluck(:employee_code, :full_name, :salary)
   end
 
+  test "bumps the data version so cached insights are refreshed" do
+    before = DataVersion.current
+    Seeding::Loader.call(count: 10)
+    assert_operator DataVersion.current, :>, before
+  end
+
   test "uses the name files" do
     Seeding::Loader.call(count: 50)
     first_names = File.readlines(Seeding::Loader::DATA_DIR.join("first_names.txt"), chomp: true)

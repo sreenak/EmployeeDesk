@@ -22,12 +22,29 @@ class Employee < ApplicationRecord
   validates :hired_on, presence: true
   validate :hired_on_not_in_future
 
+  CODE_PATTERN = /\A(?:emp-?)?0*(\d{1,9})\z/i
+
+  # Name/email "contains" search uses the trigram indexes. Something that looks
+  # like an employee code (EMP-000123, emp123, 123) is an exact, indexed lookup
+  # instead — mixing it into the ILIKE OR would force a full table scan.
   scope :search, lambda { |term|
     next all if term.blank?
 
-    pattern = "%#{sanitize_sql_like(term.strip)}%"
-    where("employees.full_name ILIKE :p OR employees.email ILIKE :p OR employees.employee_code ILIKE :p", p: pattern)
+    term = term.strip
+    if (match = CODE_PATTERN.match(term))
+      where(employee_code: format("EMP-%06d", match[1].to_i))
+    else
+      pattern = "%#{sanitize_sql_like(term)}%"
+      where("employees.full_name ILIKE :p OR employees.email ILIKE :p", p: pattern)
+    end
   }
+
+  # Every write bumps the dataset version inside the same transaction; caches
+  # key on it (see Insights::Cache), so they never serve stale numbers.
+  after_save { DataVersion.bump! }
+  after_destroy { DataVersion.bump! }
+
+  def self.data_version = DataVersion.current
 
   def currency = country&.currency
 

@@ -14,6 +14,9 @@ module EmployeeDeskApi
     # JSON API only; the UI is the Next.js app in ../web
     config.api_only = true
 
+    # gzip JSON responses (employee pages compress ~6-8x)
+    config.middleware.use Rack::Deflater
+
     config.time_zone = "UTC"
     config.active_record.default_timezone = :utc
   end
