@@ -12,7 +12,7 @@ const meta = {
 };
 
 const asha: Employee = {
-  id: 7, employee_code: "EMP-000007", full_name: "Asha Rao", email: "asha@compa.example",
+  id: 7, employee_code: "EMP-000007", full_name: "Asha Rao", email: "asha@salarydesk.example",
   job_title: "Data Scientist", department: "Data", country_code: "IN", country_name: "India", currency: "INR",
   salary: 2_500_000, salary_usd: 30_000, employment_type: "full_time", hired_on: "2024-03-01",
   created_at: "2024-03-01T00:00:00Z", updated_at: "2024-03-01T00:00:00Z",

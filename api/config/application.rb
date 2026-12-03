@@ -7,7 +7,7 @@ require "action_controller/railtie"
 
 Bundler.require(*Rails.groups)
 
-module CompaApi
+module SalaryDeskApi
   class Application < Rails::Application
     config.load_defaults 8.0
 

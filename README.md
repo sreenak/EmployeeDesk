@@ -1,4 +1,4 @@
-# Compa — salary management for HR
+# SalaryDesk — salary management for HR
 
 A minimal, usable salary tool for the **HR manager of a 10,000-person
 organisation**: keep employee records right, answer pay questions with
@@ -62,7 +62,7 @@ override with `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`.
 cd api
 bin/rails db:seed                       # 10,000 employees, ~0.5 s, replaces existing
 SEED_COUNT=50000 bin/rails db:seed      # any size
-bin/rails compa:seed_benchmark          # compare create! / insert_all / COPY
+bin/rails salarydesk:seed_benchmark          # compare create! / insert_all / COPY
 ```
 
 Names are combinations of `api/db/seeds/data/first_names.txt` and

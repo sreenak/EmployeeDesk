@@ -26,7 +26,7 @@ class EmployeeGeneratorTest < ActiveSupport::TestCase
   test "emails are unique even when names repeat" do
     emails = generator.each(500).map(&:email)
     assert_equal emails.size, emails.uniq.size
-    assert(emails.all? { |e| e.match?(/\A[a-z.]+\d*@compa\.example\z/) })
+    assert(emails.all? { |e| e.match?(/\A[a-z.]+\d*@salarydesk\.example\z/) })
   end
 
   test "every row passes the Employee model's validations" do

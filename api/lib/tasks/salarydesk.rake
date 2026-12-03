@@ -1,4 +1,4 @@
-namespace :compa do
+namespace :salarydesk do
   desc "Seed employees only if the table is empty (used on container start)"
   task seed_if_empty: :environment do
     Country.sync_reference!

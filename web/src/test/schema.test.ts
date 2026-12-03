@@ -3,7 +3,7 @@ import { employeeSchema, fieldForServerError } from "@/features/employees/schema
 
 const valid = {
   full_name: "Asha Rao",
-  email: "asha.rao@compa.example",
+  email: "asha.rao@salarydesk.example",
   job_title: "Data Scientist",
   department: "Data",
   country_code: "IN",

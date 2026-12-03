@@ -7,7 +7,7 @@ import { AppHeader } from "@/components/AppHeader";
 import styles from "./layout.module.css";
 
 export const metadata: Metadata = {
-  title: { default: "Compa", template: "%s · Compa" },
+  title: { default: "SalaryDesk", template: "%s · SalaryDesk" },
   description: "Salary management for HR: employee records, pay bands and pay review.",
 };
 

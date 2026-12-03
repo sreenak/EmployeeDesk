@@ -1,4 +1,4 @@
-# Compa — plan and product framing
+# SalaryDesk — plan and product framing
 
 ## The user and the job
 

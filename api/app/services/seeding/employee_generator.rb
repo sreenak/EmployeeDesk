@@ -46,7 +46,7 @@ module Seeding
     CONTRACTOR_SHARE = 0.08
     OFF_BAND_SHARE = 0.03
     MAX_TENURE_YEARS = 12
-    EMAIL_DOMAIN = "compa.example".freeze
+    EMAIL_DOMAIN = "salarydesk.example".freeze
 
     # usd_rates: { "IN" => 0.012, ... } (USD per unit of local currency)
     def initialize(first_names:, last_names:, usd_rates:, seed: 42, today: Date.new(2026, 1, 1))

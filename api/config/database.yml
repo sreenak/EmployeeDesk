@@ -9,11 +9,11 @@ default: &default
 
 development:
   <<: *default
-  database: compa_development
+  database: salarydesk_development
 
 test:
   <<: *default
-  database: compa_test
+  database: salarydesk_test
 
 production:
   <<: *default
