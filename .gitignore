@@ -2,7 +2,9 @@
 .env
 *.log
 /api/log/*
+!/api/log/.keep
 /api/tmp/*
+!/api/tmp/.keep
 /api/storage/*
 /api/.bundle
 /api/vendor/bundle

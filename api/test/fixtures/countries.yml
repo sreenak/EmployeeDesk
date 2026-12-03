@@ -1,0 +1,8 @@
+# Generated from Country::REFERENCE so tests use the same reference data as seeds.
+<% Country::REFERENCE.each do |country| %>
+<%= country[:code].downcase %>:
+  code: <%= country[:code] %>
+  name: <%= country[:name] %>
+  currency: <%= country[:currency] %>
+  usd_per_unit: <%= country[:usd_per_unit] %>
+<% end %>

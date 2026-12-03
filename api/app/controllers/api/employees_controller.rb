@@ -1,0 +1,67 @@
+module Api
+  class EmployeesController < ApplicationController
+    include Paginates
+
+    PERMITTED = %i[full_name email job_title department country_code salary employment_type hired_on].freeze
+
+    # GET /api/employees?q=&country=&job_title=&department=&employment_type=&sort=&direction=&page=&per_page=
+    def index
+      records, meta = paginate(filtered_scope)
+      render json: { data: EmployeeSerializer.many(records), meta: meta }
+    end
+
+    # GET /api/employees/:id — includes where the person sits in their pay band
+    def show
+      employee = Employee.includes(:country).find(params[:id])
+      render json: {
+        data: EmployeeSerializer.new(employee).as_json,
+        pay_position: Insights::PayPosition.new(employee).call
+      }
+    end
+
+    def create
+      employee = Employee.new(employee_params)
+      if employee.save
+        # reload picks up the database-generated employee_code
+        render json: { data: EmployeeSerializer.new(employee.reload).as_json }, status: :created
+      else
+        render_validation_errors(employee)
+      end
+    end
+
+    def update
+      employee = Employee.find(params[:id])
+      if employee.update(employee_params)
+        render json: { data: EmployeeSerializer.new(employee).as_json }
+      else
+        render_validation_errors(employee)
+      end
+    end
+
+    def destroy
+      Employee.find(params[:id]).destroy!
+      head :no_content
+    end
+
+    private
+
+    def employee_params
+      params.require(:employee).permit(*PERMITTED)
+    end
+
+    def filtered_scope
+      scope = Employee.includes(:country).search(params[:q])
+      scope = scope.where(country_code: params[:country].to_s.upcase) if params[:country].present?
+      scope = scope.where(job_title: params[:job_title]) if params[:job_title].present?
+      scope = scope.where(department: params[:department]) if params[:department].present?
+      scope = scope.where(employment_type: params[:employment_type]) if params[:employment_type].present?
+      scope.order(sort_order)
+    end
+
+    def sort_order
+      column = Employee::SORTABLE_COLUMNS.include?(params[:sort]) ? params[:sort] : "full_name"
+      direction = params[:direction] == "desc" ? :desc : :asc
+      { column => direction, id: :asc } # id breaks ties so pages never overlap
+    end
+  end
+end

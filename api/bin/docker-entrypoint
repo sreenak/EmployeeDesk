@@ -1,0 +1,12 @@
+#!/bin/bash
+set -e
+rm -f tmp/pids/server.pid
+
+# Create/migrate the database. Seed 10,000 employees only when the table is
+# empty, so restarts never wipe data an HR user has edited.
+bin/rails db:prepare
+if [ "${SEED_IF_EMPTY:-true}" = "true" ]; then
+  bin/rails compa:seed_if_empty
+fi
+
+exec "$@"
