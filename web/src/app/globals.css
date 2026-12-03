@@ -12,11 +12,10 @@
   --line: #e4e7ec;
   --line-soft: #f0f2f5;
 
-  --sidebar: #0b2b2e;
-  --sidebar-ink: #c7dcd9;
-  --sidebar-ink-strong: #ffffff;
-  --sidebar-hover: rgba(255, 255, 255, 0.06);
-  --sidebar-active: rgba(255, 255, 255, 0.11);
+  --nav: #0b2b2e;
+  --nav-ink: #c7dcd9;
+  --nav-ink-strong: #ffffff;
+  --page-width: 1360px;
 
   --accent: #0e9384;
   --accent-strong: #107569;

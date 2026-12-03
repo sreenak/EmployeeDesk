@@ -1,0 +1,140 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--nav);
+  color: var(--nav-ink);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: var(--page-width);
+  height: 62px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  text-decoration: none;
+}
+
+.mark {
+  width: 32px;
+  height: 32px;
+}
+
+.name {
+  color: var(--nav-ink-strong);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.nav {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.nav ul {
+  display: flex;
+  gap: 4px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 12px;
+  color: var(--nav-ink);
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover {
+  color: var(--nav-ink-strong);
+}
+
+.link:focus-visible {
+  outline: 2px solid #5fd0bf;
+  outline-offset: -6px;
+  border-radius: 8px;
+}
+
+/* the active page: a bright rule along the bottom of the bar */
+.link[aria-current="page"] {
+  color: var(--nav-ink-strong);
+}
+
+.link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #5fd0bf;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+}
+
+.userName {
+  color: var(--nav-ink-strong);
+  font-weight: 650;
+  font-size: var(--text-sm);
+}
+
+.userRole {
+  font-size: var(--text-xs);
+  color: #8fb3ae;
+}
+
+@media (max-width: 1100px) {
+  .userText {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .inner {
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .name {
+    display: none;
+  }
+  .nav {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .link {
+    padding: 0 10px;
+  }
+}
