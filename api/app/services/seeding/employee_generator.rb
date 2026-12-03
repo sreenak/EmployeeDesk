@@ -99,17 +99,17 @@ module Seeding
 
     def local_salary(role, country, hired_on, contractor)
       years = (@today - hired_on) / 365.25
-      experience = 0.88 + (0.035 * [years, 10].min)
+      experience = 0.93 + (0.016 * [years, 10].min) # up to ~+16% for long tenure
       usd = role.base_usd * COST_FACTOR.fetch(country) * experience * noise
-      usd *= 1.1 if contractor # contract rates carry a premium
+      usd *= 1.04 if contractor # contract rates carry a small premium
       usd *= off_band_factor if @random.rand < OFF_BAND_SHARE
       round_for_payroll(usd / @usd_rates.fetch(country))
     end
 
-    # Roughly normal, mean 1, sd ~0.08 (sum of uniforms), clamped.
+    # Roughly normal, mean 1, sd ~0.05 (sum of uniforms), clamped.
     def noise
       sum = Array.new(6) { @random.rand }.sum
-      (1 + ((sum - 3) * 0.11)).clamp(0.75, 1.3)
+      (1 + ((sum - 3) * 0.075)).clamp(0.82, 1.18)
     end
 
     def off_band_factor = @random.rand < 0.6 ? 0.68 : 1.32
