@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countryInSentence, describeCompaRatio, formatMoney, yearsSince } from "@/lib/format";
+import { countryInSentence, describeCompaRatio, formatMoney, formatMonth, yearsSince } from "@/lib/format";
 
 describe("formatMoney", () => {
   it("formats whole amounts in the employee's currency", () => {
@@ -12,7 +12,14 @@ describe("formatMoney", () => {
   });
 
   it("can abbreviate for axes and summaries", () => {
-    expect(formatMoney(878_670_461, "USD", { compact: true })).toBe("$878.7M");
+    expect(formatMoney(878_670_461, "USD", { compact: true })).toBe("$879M");
+    expect(formatMoney(1_034_000_000, "USD", { compact: true })).toBe("$1.03B");
+    expect(formatMoney(39_200, "USD", { compact: true })).toBe("$39.2K");
+  });
+
+  it("names months from calendar dates without a timezone shift", () => {
+    expect(formatMonth("2026-11-01")).toBe("Nov");
+    expect(formatMonth("2026-01-01", true)).toBe("Jan 2026");
   });
 
   it("shows a dash for missing values", () => {

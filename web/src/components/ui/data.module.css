@@ -1,8 +1,8 @@
 /* ---------- stat tiles ---------- */
 .statRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
   margin-bottom: 20px;
 }
 
@@ -15,8 +15,8 @@
     "hint hint";
   align-items: center;
   column-gap: 10px;
-  row-gap: 6px;
-  padding: 18px 20px;
+  row-gap: 4px;
+  padding: 16px 18px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);

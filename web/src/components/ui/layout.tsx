@@ -47,7 +47,7 @@ export function Section({
   );
 }
 
-export function Grid({ layout = "halves", children }: { layout?: "halves" | "main_side"; children: ReactNode }) {
+export function Grid({ layout = "halves", children }: { layout?: "halves" | "main_side" | "thirds"; children: ReactNode }) {
   return <div className={clsx(styles.grid, styles[`grid_${layout}`])}>{children}</div>;
 }
 
