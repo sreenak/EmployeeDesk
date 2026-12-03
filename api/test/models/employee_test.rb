@@ -99,4 +99,45 @@ class EmployeeTest < ActiveSupport::TestCase
     create_employee(full_name: "Asha Rao")
     assert_empty Employee.search("%").to_a
   end
+
+  test "work mode, allowances and bonus target are validated" do
+    refute build_employee(work_mode: "moon").valid?
+    refute build_employee(allowances: -1).valid?
+    refute build_employee(bonus_target_percent: 101).valid?
+    assert build_employee(work_mode: "remote", allowances: 0, bonus_target_percent: 100).valid?
+  end
+
+  test "a manager must exist and can't be the employee" do
+    refute build_employee(manager_id: 999_999).valid?
+
+    asha = create_employee
+    asha.manager_id = asha.id
+    refute asha.valid?
+    assert_includes asha.errors[:manager], "can't be the employee themselves"
+  end
+
+  test "a manager can't be someone who reports to the employee" do
+    head = create_employee
+    lead = create_employee(manager: head)
+    member = create_employee(manager: lead)
+
+    head.manager = member
+    refute head.valid?
+    assert_includes head.errors[:manager], "reports to this employee, so it would create a loop"
+  end
+
+  test "deleting a manager leaves their reports unassigned, and deletes the manager's attendance" do
+    head = create_employee
+    member = create_employee(manager: head)
+    head.attendance_months.create!(month: Date.new(2026, 11, 1), working_days: 21)
+
+    head.destroy!
+    assert_nil member.reload.manager_id
+    assert_equal 0, AttendanceMonth.count
+  end
+
+  test "leave entitlement comes from the country; contractors get none" do
+    assert_equal 24, build_employee(country_code: "IN").annual_leave_entitlement
+    assert_equal 0, build_employee(country_code: "IN", employment_type: "contractor").annual_leave_entitlement
+  end
 end

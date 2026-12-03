@@ -6,17 +6,19 @@ class Country < ApplicationRecord
   # Single source of truth for country reference data (seeds and test
   # fixtures both read it). usd_per_unit = USD for one unit of local currency:
   # fixed reporting rates, not live FX — see docs/trade-offs.md.
+  # annual_leave_days: typical paid leave for a full-time employee (policy
+  # baseline, not legal advice); contractors get none.
   REFERENCE = [
-    { code: "US", name: "United States",  currency: "USD", usd_per_unit: "1.0" },
-    { code: "GB", name: "United Kingdom", currency: "GBP", usd_per_unit: "1.27" },
-    { code: "DE", name: "Germany",        currency: "EUR", usd_per_unit: "1.08" },
-    { code: "NL", name: "Netherlands",    currency: "EUR", usd_per_unit: "1.08" },
-    { code: "IN", name: "India",          currency: "INR", usd_per_unit: "0.012" },
-    { code: "CA", name: "Canada",         currency: "CAD", usd_per_unit: "0.73" },
-    { code: "AU", name: "Australia",      currency: "AUD", usd_per_unit: "0.66" },
-    { code: "SG", name: "Singapore",      currency: "SGD", usd_per_unit: "0.74" },
-    { code: "BR", name: "Brazil",         currency: "BRL", usd_per_unit: "0.18" },
-    { code: "JP", name: "Japan",          currency: "JPY", usd_per_unit: "0.0067" }
+    { code: "US", name: "United States",  currency: "USD", usd_per_unit: "1.0", annual_leave_days: 15 },
+    { code: "GB", name: "United Kingdom", currency: "GBP", usd_per_unit: "1.27", annual_leave_days: 28 },
+    { code: "DE", name: "Germany",        currency: "EUR", usd_per_unit: "1.08", annual_leave_days: 30 },
+    { code: "NL", name: "Netherlands",    currency: "EUR", usd_per_unit: "1.08", annual_leave_days: 25 },
+    { code: "IN", name: "India",          currency: "INR", usd_per_unit: "0.012", annual_leave_days: 24 },
+    { code: "CA", name: "Canada",         currency: "CAD", usd_per_unit: "0.73", annual_leave_days: 15 },
+    { code: "AU", name: "Australia",      currency: "AUD", usd_per_unit: "0.66", annual_leave_days: 20 },
+    { code: "SG", name: "Singapore",      currency: "SGD", usd_per_unit: "0.74", annual_leave_days: 14 },
+    { code: "BR", name: "Brazil",         currency: "BRL", usd_per_unit: "0.18", annual_leave_days: 30 },
+    { code: "JP", name: "Japan",          currency: "JPY", usd_per_unit: "0.0067", annual_leave_days: 20 }
   ].freeze
 
   has_many :employees, foreign_key: :country_code, inverse_of: :country, dependent: :restrict_with_error

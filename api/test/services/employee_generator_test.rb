@@ -31,7 +31,7 @@ class EmployeeGeneratorTest < ActiveSupport::TestCase
 
   test "every row passes the Employee model's validations" do
     generator.each(200).each do |row|
-      employee = Employee.new(row.to_h)
+      employee = Employee.new(row.to_h.except(:id, :manager_id)) # reporting lines are checked below
       employee.validate
       assert_empty employee.errors.full_messages - ["Email has already been taken"], row.to_h.inspect
     end
@@ -54,11 +54,57 @@ class EmployeeGeneratorTest < ActiveSupport::TestCase
   end
 
   test "hire dates stay within the tenure window and never in the future" do
-    today = Date.new(2026, 1, 1)
+    today = Seeding::EmployeeGenerator::TODAY
     generator.each(300).each do |row|
       assert row.hired_on <= today
       assert row.hired_on >= today - (365 * Seeding::EmployeeGenerator::MAX_TENURE_YEARS)
     end
+  end
+
+  test "ids run from 1 to the count" do
+    assert_equal (1..120).to_a, generator.each(120).map(&:id)
+  end
+
+  test "everyone except one head per country and department reports to someone in the same team" do
+    rows = generator(seed: 5).each(2_000).to_a
+    by_id = rows.index_by(&:id)
+    teams = rows.group_by { |r| [r.country_code, r.department] }
+
+    assert_equal teams.size, rows.count { |r| r.manager_id.nil? }
+    rows.select(&:manager_id).each do |row|
+      manager = by_id.fetch(row.manager_id)
+      refute_equal row.id, manager.id
+      assert_equal [row.country_code, row.department], [manager.country_code, manager.department]
+    end
+  end
+
+  test "reporting lines have no loops and stay shallow" do
+    rows = generator(seed: 5).each(3_000).to_a
+    by_id = rows.index_by(&:id)
+    rows.each do |row|
+      depth = 0
+      node = row
+      node = by_id[node.manager_id] while node.manager_id && (depth += 1) < 20
+      assert_operator depth, :<=, 4, "#{row.full_name} is #{depth} levels deep"
+    end
+  end
+
+  test "nobody has more than eight direct reports, and seniors manage juniors" do
+    rows = generator(seed: 5).each(3_000).to_a
+    by_id = rows.index_by(&:id)
+    assert_operator rows.filter_map(&:manager_id).tally.values.max, :<=, Seeding::EmployeeGenerator::TEAM_SIZE
+    with_manager = rows.select(&:manager_id)
+    # Manager titles outrank tenure, so a few managers joined after their reports.
+    earlier = with_manager.count { |r| by_id[r.manager_id].hired_on <= r.hired_on }
+    assert_operator earlier, :>=, with_manager.size * 0.75
+  end
+
+  test "contractors get no allowances or bonus; employees get both" do
+    rows = generator.each(1_000).to_a
+    contractors, staff = rows.partition { |r| r.employment_type == "contractor" }
+    assert(contractors.all? { |r| r.allowances.zero? && r.bonus_target_percent.zero? })
+    assert(staff.all? { |r| r.allowances.positive? && r.bonus_target_percent.positive? })
+    assert_equal Employee::WORK_MODES.sort, rows.map(&:work_mode).uniq.sort
   end
 
   test "rejects empty name lists" do

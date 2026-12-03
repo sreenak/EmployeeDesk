@@ -30,4 +30,19 @@ class SeedingLoaderTest < ActiveSupport::TestCase
     first_names = File.readlines(Seeding::Loader::DATA_DIR.join("first_names.txt"), chomp: true)
     assert(Employee.pluck(:full_name).all? { |n| first_names.include?(n.split(" ").first) })
   end
+
+  test "loads reporting lines and attendance, and new employees still get fresh ids" do
+    result = Seeding::Loader.call(count: 300, seed: 3)
+
+    assert_operator result.attendance_months, :>, 300
+    teams = Employee.distinct.pluck(:country_code, :department).size
+    assert_equal teams, Employee.where(manager_id: nil).count # one head per country + department
+    assert_equal 0, Employee.where.not(manager_id: nil).where.missing(:manager).count
+    assert_equal 301, create_employee.id # the id sequence moved past the copied ids
+  end
+
+  test "the CSV encoder quotes only when needed and writes nil as NULL" do
+    assert_equal %(1,"Rao, Asha","say ""hi""",,2026-11-01\n),
+                 Seeding::Loader.csv_line([1, "Rao, Asha", 'say "hi"', nil, Date.new(2026, 11, 1)])
+  end
 end

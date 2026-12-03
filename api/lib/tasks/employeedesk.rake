@@ -6,7 +6,7 @@ namespace :employeedesk do
       puts "Employees already present (#{Employee.count}); skipping seed"
     else
       result = Seeding::Loader.call(count: ENV.fetch("SEED_COUNT", 10_000))
-      puts "Seeded #{result.count} employees in #{result.seconds}s"
+      puts "Seeded #{result.count} employees and #{result.attendance_months} attendance months in #{result.seconds}s"
     end
   end
 
@@ -21,7 +21,10 @@ namespace :employeedesk do
         last_names_path: Seeding::Loader::DATA_DIR.join("last_names.txt"), usd_rates: rates
       )
     end
-    reset = -> { ActiveRecord::Base.connection.execute("TRUNCATE employees RESTART IDENTITY") }
+    reset = -> { ActiveRecord::Base.connection.execute("TRUNCATE attendance_months, employees RESTART IDENTITY") }
+    # The ORM strategies insert employees only (no ids or reporting lines,
+    # which need the whole set); COPY also loads reporting lines and attendance.
+    plain = ->(row) { row.to_h.except(:id, :manager_id) }
 
     results = {}
     results["generate rows only (no database)"] = Benchmark.realtime { gen.().each(count).to_a }
@@ -29,7 +32,7 @@ namespace :employeedesk do
     reset.()
     sample = [count, 1_000].min
     t = Benchmark.realtime do
-      ActiveRecord::Base.transaction { gen.().each(sample) { |row| Employee.create!(row.to_h) } }
+      ActiveRecord::Base.transaction { gen.().each(sample) { |row| Employee.create!(plain.(row)) } }
     end
     results["create! per row (#{sample} rows, extrapolated)"] = t * count / sample
 
@@ -37,12 +40,13 @@ namespace :employeedesk do
     results["insert_all, batches of 1,000"] = Benchmark.realtime do
       now = Time.current
       gen.().each(count).each_slice(1_000) do |rows|
-        Employee.insert_all(rows.map { |r| r.to_h.merge(created_at: now, updated_at: now) })
+        Employee.insert_all(rows.map { |r| plain.(r).merge(created_at: now, updated_at: now) })
       end
       DataVersion.bump!
     end
 
-    results["COPY (Seeding::Loader)"] = Seeding::Loader.call(count: count).seconds
+    loaded = Seeding::Loader.call(count: count)
+    results["COPY (Seeding::Loader, + reporting lines, #{loaded.attendance_months} attendance months)"] = loaded.seconds
 
     width = results.keys.map(&:length).max
     puts "Seeding #{count} employees"

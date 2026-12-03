@@ -5,4 +5,5 @@
   name: <%= country[:name] %>
   currency: <%= country[:currency] %>
   usd_per_unit: <%= country[:usd_per_unit] %>
+  annual_leave_days: <%= country[:annual_leave_days] %>
 <% end %>

@@ -10,9 +10,15 @@ module Seeding
   #   local = usd / country USD rate, rounded to a "payroll-looking" step
   # About 3% of people are deliberately placed off-band so the pay review has
   # real cases to surface.
+  #
+  # Reporting lines: within each country + department, people are ranked by
+  # seniority (a manager title first, then longest tenure) and arranged in a
+  # tree of at most eight direct reports each, so the most senior person heads
+  # the team.
   class EmployeeGenerator
-    Row = Struct.new(:full_name, :email, :job_title, :department, :country_code, :salary,
-                     :employment_type, :hired_on, keyword_init: true)
+    Row = Struct.new(:id, :full_name, :email, :job_title, :department, :country_code, :salary,
+                     :employment_type, :hired_on, :work_mode, :allowances, :bonus_target_percent,
+                     :manager_id, keyword_init: true)
 
     Role = Struct.new(:title, :department, :base_usd, :weight, keyword_init: true)
 
@@ -43,13 +49,25 @@ module Seeding
     COST_FACTOR = { "US" => 1.0, "IN" => 0.27, "GB" => 0.78, "DE" => 0.82, "CA" => 0.8,
                     "NL" => 0.8, "BR" => 0.33, "AU" => 0.85, "SG" => 0.85, "JP" => 0.68 }.freeze
 
+    # Fixed allowances as a share of base pay (e.g. India's HRA and special allowance).
+    ALLOWANCE_SHARE = Hash.new(0.06).merge("IN" => 0.30, "BR" => 0.15, "SG" => 0.10, "JP" => 0.10).freeze
+    BONUS_TARGET = Hash.new(8).merge(
+      "Staff Engineer" => 15, "Engineering Manager" => 15, "Finance Manager" => 15, "Marketing Manager" => 12,
+      "Product Manager" => 12, "Senior Software Engineer" => 10, "Data Scientist" => 10,
+      "Sales Executive" => 20, "Account Manager" => 15, "Customer Support Specialist" => 5
+    ).freeze
+    WORK_MODES = { "hybrid" => 55, "onsite" => 27, "remote" => 18 }.freeze
+    MANAGER_TITLES = ["Engineering Manager", "Finance Manager", "Marketing Manager"].freeze
+    TEAM_SIZE = 8
+    TODAY = Date.new(2026, 12, 1)
+
     CONTRACTOR_SHARE = 0.08
     OFF_BAND_SHARE = 0.03
     MAX_TENURE_YEARS = 12
     EMAIL_DOMAIN = "employeedesk.example".freeze
 
     # usd_rates: { "IN" => 0.012, ... } (USD per unit of local currency)
-    def initialize(first_names:, last_names:, usd_rates:, seed: 42, today: Date.new(2026, 1, 1))
+    def initialize(first_names:, last_names:, usd_rates:, seed: 42, today: TODAY)
       raise ArgumentError, "first_names is empty" if first_names.empty?
       raise ArgumentError, "last_names is empty" if last_names.empty?
 
@@ -61,6 +79,7 @@ module Seeding
       @emails = Hash.new(0)
       @roles = weighted(ROLES.to_h { |r| [r, r.weight] })
       @countries = weighted(COUNTRY_WEIGHTS.select { |code, _| usd_rates.key?(code) })
+      @work_modes = weighted(WORK_MODES)
     end
 
     def self.from_files(first_names_path:, last_names_path:, **options)
@@ -68,16 +87,20 @@ module Seeding
       new(first_names: read.(first_names_path), last_names: read.(last_names_path), **options)
     end
 
-    # Yields count rows; returns an Enumerator when no block is given.
-    def each(count)
+    # Yields count rows (ids 1..count, managers assigned); returns an
+    # Enumerator when no block is given. Rows are built in memory first because
+    # reporting lines depend on the whole team (10,000 rows is ~5 MB).
+    def each(count, &)
       return enum_for(:each, count) unless block_given?
 
-      count.times { yield build_row }
+      rows = Array.new(count) { |i| build_row(i + 1) }
+      assign_managers(rows)
+      rows.each(&)
     end
 
     private
 
-    def build_row
+    def build_row(id)
       first = @first_names[@random.rand(@first_names.size)]
       last = @last_names[@random.rand(@last_names.size)]
       role = pick(@roles)
@@ -85,16 +108,34 @@ module Seeding
       hired_on = random_hire_date
       contractor = @random.rand < CONTRACTOR_SHARE
 
+      salary = local_salary(role, country, hired_on, contractor)
       Row.new(
+        id: id,
         full_name: "#{first} #{last}",
         email: unique_email(first, last),
         job_title: role.title,
         department: role.department,
         country_code: country,
-        salary: local_salary(role, country, hired_on, contractor),
+        salary: salary,
         employment_type: contractor ? "contractor" : "full_time",
-        hired_on: hired_on
+        hired_on: hired_on,
+        work_mode: pick(@work_modes),
+        allowances: contractor ? 0 : round_for_payroll(salary * ALLOWANCE_SHARE[country]),
+        bonus_target_percent: contractor ? 0 : BONUS_TARGET[role.title]
       )
+    end
+
+    # Ranked by seniority, the team forms a tree where person i reports to
+    # person (i - 1) / TEAM_SIZE: nobody has more than TEAM_SIZE direct
+    # reports, more senior people sit higher, and depth grows only with the
+    # log of team size (US Engineering, ~1,300 people, is 4 levels).
+    def assign_managers(rows)
+      rows.group_by { |r| [r.country_code, r.department] }.each_value do |team|
+        ranked = team.sort_by { |r| [MANAGER_TITLES.include?(r.job_title) ? 0 : 1, r.hired_on, r.id] }
+        ranked.each_with_index do |member, i|
+          member.manager_id = i.zero? ? nil : ranked[(i - 1) / TEAM_SIZE].id
+        end
+      end
     end
 
     def local_salary(role, country, hired_on, contractor)

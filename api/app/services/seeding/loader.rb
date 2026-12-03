@@ -1,4 +1,3 @@
-require "csv"
 require "benchmark"
 
 module Seeding
@@ -11,8 +10,9 @@ module Seeding
   class Loader
     DATA_DIR = Rails.root.join("db/seeds/data")
     COLUMNS = Seeding::EmployeeGenerator::Row.members.freeze
+    ATTENDANCE_COLUMNS = Seeding::AttendanceGenerator::Row.members.freeze
 
-    Result = Struct.new(:count, :seconds, keyword_init: true)
+    Result = Struct.new(:count, :attendance_months, :seconds, keyword_init: true)
 
     def self.call(...) = new(...).call
 
@@ -28,13 +28,20 @@ module Seeding
       seconds = Benchmark.realtime do
         ActiveRecord::Base.transaction do
           Country.sync_reference!
-          connection.execute("TRUNCATE employees RESTART IDENTITY")
-          copy_rows(generator)
+          connection.execute("TRUNCATE attendance_months, employees RESTART IDENTITY")
+          employees = generator.each(@count).to_a
+          copy("employees", COLUMNS, employees)
+          # ids were supplied explicitly, so move the sequence past them
+          connection.execute("SELECT setval(pg_get_serial_sequence('employees', 'id'), " \
+                             "GREATEST((SELECT MAX(id) FROM employees), 1))")
+          copy("attendance_months", ATTENDANCE_COLUMNS, attendance_generator.each(employees))
           DataVersion.bump! # COPY bypasses model callbacks
         end
-        connection.execute("ANALYZE employees") # fresh planner statistics for the insight queries
+        # fresh planner statistics for the insight queries
+        connection.execute("ANALYZE employees")
+        connection.execute("ANALYZE attendance_months")
       end
-      Result.new(count: Employee.count, seconds: seconds.round(3))
+      Result.new(count: Employee.count, attendance_months: AttendanceMonth.count, seconds: seconds.round(3))
     end
 
     private
@@ -49,12 +56,31 @@ module Seeding
       )
     end
 
-    def copy_rows(generator)
+    def attendance_generator
+      AttendanceGenerator.new(leave_days: Country.pluck(:code, :annual_leave_days).to_h, seed: @seed)
+    end
+
+    # One streamed COPY per table. Foreign keys (including manager_id pointing
+    # at rows later in the same COPY) are checked at the end of the statement.
+    def copy(table, columns, rows)
       raw = connection.raw_connection
-      sql = "COPY employees (#{COLUMNS.join(', ')}) FROM STDIN WITH (FORMAT csv)"
-      raw.copy_data(sql) do
-        generator.each(@count) { |row| raw.put_copy_data(CSV.generate_line(row.to_a)) }
+      raw.copy_data("COPY #{table} (#{columns.join(', ')}) FROM STDIN WITH (FORMAT csv)") do
+        rows.each { |row| raw.put_copy_data(self.class.csv_line(row.to_a)) }
       end
+    end
+
+    # A minimal CSV encoder: CSV.generate_line costs ~13 µs a row, which was
+    # most of the seed time once attendance added 100k+ rows. Values are
+    # quoted only when they contain a delimiter; nil becomes an unquoted empty
+    # field, which COPY reads as NULL.
+    NEEDS_QUOTES = /[",\r\n]/
+    def self.csv_line(values)
+      values.map do |v|
+        next "" if v.nil?
+
+        text = v.to_s
+        text.match?(NEEDS_QUOTES) ? %("#{text.gsub('"', '""')}") : text
+      end.join(",") << "\n"
     end
   end
 end
