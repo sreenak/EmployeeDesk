@@ -29,8 +29,8 @@ class EmployeeTest < ActiveSupport::TestCase
   test "email must look like an email and be unique regardless of case" do
     refute build_employee(email: "not-an-email").valid?
 
-    create_employee(email: "Asha.Rao@salarydesk.test")
-    duplicate = build_employee(email: "asha.rao@SALARYDESK.test")
+    create_employee(email: "Asha.Rao@employeedesk.test")
+    duplicate = build_employee(email: "asha.rao@EMPLOYEEDESK.test")
     refute duplicate.valid?
     assert_includes duplicate.errors[:email], "has already been taken"
   end
@@ -47,10 +47,10 @@ class EmployeeTest < ActiveSupport::TestCase
   end
 
   test "normalises whitespace, email case and country code" do
-    employee = create_employee(full_name: "  Asha   Rao ", email: " ASHA@SalaryDesk.Test ", country_code: "in",
+    employee = create_employee(full_name: "  Asha   Rao ", email: " ASHA@EmployeeDesk.Test ", country_code: "in",
                                job_title: " Data  Analyst ")
     assert_equal "Asha Rao", employee.full_name
-    assert_equal "asha@salarydesk.test", employee.email
+    assert_equal "asha@employeedesk.test", employee.email
     assert_equal "IN", employee.country_code
     assert_equal "Data Analyst", employee.job_title
   end

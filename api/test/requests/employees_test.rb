@@ -2,7 +2,7 @@ require "test_helper"
 
 class EmployeesApiTest < ActionDispatch::IntegrationTest
   def valid_params(**overrides)
-    { employee: { full_name: "Maya Patel", email: "maya@salarydesk.test", job_title: "Product Manager",
+    { employee: { full_name: "Maya Patel", email: "maya@employeedesk.test", job_title: "Product Manager",
                   department: "Product", country_code: "GB", salary: 82_000,
                   employment_type: "full_time", hired_on: "2021-09-01" }.merge(overrides) }
   end

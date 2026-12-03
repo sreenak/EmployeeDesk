@@ -15,7 +15,7 @@ repeatable and safe to re-run.
   Re-running replaces the data instead of duplicating it, and a failure
   leaves the previous data intact.
 
-**Measured** with `bin/rails salarydesk:seed_benchmark` (2 vCPU container,
+**Measured** with `bin/rails employeedesk:seed_benchmark` (2 vCPU container,
 Postgres 16 on the same host):
 
 | Strategy | 10,000 employees |

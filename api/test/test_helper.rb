@@ -11,7 +11,7 @@ module EmployeeFactory
   # Unique email per call so tests never collide on the unique index.
   def build_employee(**attrs)
     @employee_seq = (@employee_seq || 0) + 1
-    Employee.new(DEFAULTS.merge(email: "person#{@employee_seq}@salarydesk.test").merge(attrs))
+    Employee.new(DEFAULTS.merge(email: "person#{@employee_seq}@employeedesk.test").merge(attrs))
   end
 
   def create_employee(**attrs)

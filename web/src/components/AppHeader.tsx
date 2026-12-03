@@ -16,13 +16,13 @@ export function AppHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label="SalaryDesk home">
+        <Link href="/" className={styles.brand} aria-label="EmployeeDesk home">
           <svg viewBox="0 0 28 28" className={styles.mark} aria-hidden="true">
             <line x1="3" y1="14" x2="25" y2="14" className={styles.markLine} />
             <rect x="8" y="8.5" width="12" height="11" rx="2.5" className={styles.markBox} />
             <line x1="14.5" y1="6" x2="14.5" y2="22" className={styles.markMedian} />
           </svg>
-          <span className={styles.word}>SalaryDesk</span>
+          <span className={styles.word}>EmployeeDesk</span>
         </Link>
         <nav aria-label="Main">
           <ul className={styles.nav}>

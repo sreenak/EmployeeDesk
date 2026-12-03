@@ -1,4 +1,4 @@
-# SalaryDesk — plan and product framing
+# EmployeeDesk — plan and product framing
 
 ## The user and the job
 

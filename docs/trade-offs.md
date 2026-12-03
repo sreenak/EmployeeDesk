@@ -10,7 +10,7 @@
 | **Offset pagination** | Simple, supports "page N of M" | Deep pages slow at very large sizes → keyset pagination |
 | **Hard delete** | The brief asks for delete | Real HR needs history: soft delete + an audit log of salary changes |
 | **No authentication** | Out of scope for the exercise | Next: SSO, roles (HR admin vs. viewer), field-level access to salary |
-| `COPY` seeding with `TRUNCATE` | ~0.5 s, idempotent, transactional | Seeding wipes manual edits by design (it is a dev/demo tool); production start uses `salarydesk:seed_if_empty` instead |
+| `COPY` seeding with `TRUNCATE` | ~0.5 s, idempotent, transactional | Seeding wipes manual edits by design (it is a dev/demo tool); production start uses `employeedesk:seed_if_empty` instead |
 | **React Aria Components** + own styles instead of a styled kit | Accessibility from a mature library, a look that is ours | More CSS to own than with a ready-made kit |
 | Pay bands drawn with **HTML/CSS percentages**, histogram with **Observable Plot** | Bands are simple and responsive without measuring the DOM; Plot handles axes well | Two charting approaches; acceptable for two chart types |
 | Next.js pages as **client components** fetching via TanStack Query | Highly interactive (filters, edits, instant invalidation) | No server-rendered data on first paint. Next: prefetch on the server and hydrate the query cache |

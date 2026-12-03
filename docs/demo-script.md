@@ -6,7 +6,7 @@ not the code.
 
 | Time | Screen | Say |
 |---|---|---|
-| 0:00 | Overview | "SalaryDesk is a salary tool for an HR manager at a 10,000-person company in 10 countries. The overview answers 'what do we pay, where?' at a glance." |
+| 0:00 | Overview | "EmployeeDesk is a salary tool for an HR manager at a 10,000-person company in 10 countries. The overview answers 'what do we pay, where?' at a glance." |
 | 0:20 | Overview: pay bands by country | "Each row is a pay band: the line is lowest to highest, the box is the middle half, the tick is the median. Converted to USD so countries can be compared; the table below stays in local currency." |
 | 0:45 | Click **India** | "Minimum, average, median and maximum in rupees — formatted in lakhs the way Indian payroll writes them — plus the distribution." |
 | 1:05 | Country: job title picker → **Data Scientist** | "Average salary for a job title in this country. And every role's band, highest median first." |
