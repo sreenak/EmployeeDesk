@@ -202,6 +202,7 @@ export function EmployeeDetailView({ id }: { id: string }) {
             <EmployeeForm
               meta={meta.data}
               initial={e}
+              initialManager={data.manager}
               submitLabel="Save changes"
               onCancel={close}
               onSubmit={async (values) => {

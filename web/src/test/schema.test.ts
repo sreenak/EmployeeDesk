@@ -10,6 +10,10 @@ const valid = {
   salary: 2_500_000,
   employment_type: "full_time" as const,
   hired_on: "2024-03-01",
+  work_mode: "hybrid",
+  allowances: 0,
+  bonus_target_percent: 10,
+  manager_id: null,
 };
 
 const errorsFor = (input: unknown) => {
@@ -51,5 +55,15 @@ describe("fieldForServerError", () => {
     expect(fieldForServerError("email")).toBe("email");
     expect(fieldForServerError("country")).toBe("country_code");
     expect(fieldForServerError("base")).toBeNull();
+  });
+
+  it("checks allowances and the bonus target", () => {
+    expect(errorsFor({ ...valid, allowances: -1 }).allowances).toBe("Allowances can't be negative");
+    expect(errorsFor({ ...valid, bonus_target_percent: 120 }).bonus_target_percent).toBe("Use 0 to 100");
+    expect(errorsFor({ ...valid, work_mode: "moon" }).work_mode).toBe("Choose where they work");
+  });
+
+  it("maps a server error on the manager association to the manager field", () => {
+    expect(fieldForServerError("manager")).toBe("manager_id");
   });
 });

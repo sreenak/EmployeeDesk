@@ -163,6 +163,13 @@
   background: var(--line-soft);
 }
 
+.optionHint {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
 .option[data-selected] {
   font-weight: 650;
   color: var(--accent-ink);

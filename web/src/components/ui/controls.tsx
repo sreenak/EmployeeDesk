@@ -115,6 +115,46 @@ export function MoneyField({
   );
 }
 
+/** Whole-number field with a unit suffix, e.g. a percentage. */
+export function NumberField({
+  label,
+  error,
+  description,
+  className,
+  value,
+  onChange,
+  onBlur,
+  minValue,
+  maxValue,
+  unit,
+}: FieldBase & {
+  value: number | null;
+  onChange: (value: number | null) => void;
+  onBlur?: () => void;
+  minValue?: number;
+  maxValue?: number;
+  unit?: "percent";
+}) {
+  return (
+    <AriaNumberField
+      className={clsx(styles.field, className)}
+      value={value === null ? Number.NaN : unit === "percent" ? value / 100 : value}
+      onChange={(v) => onChange(Number.isNaN(v) ? null : Math.round(unit === "percent" ? v * 100 : v))}
+      onBlur={onBlur}
+      minValue={minValue}
+      maxValue={maxValue}
+      step={unit === "percent" ? 0.01 : 1}
+      isInvalid={Boolean(error)}
+      formatOptions={unit === "percent" ? { style: "percent", maximumFractionDigits: 0 } : { maximumFractionDigits: 0 }}
+    >
+      <Label className={styles.label}>{label}</Label>
+      <Input className={styles.input} />
+      {description && !error && <Text slot="description" className={styles.description}>{description}</Text>}
+      <FieldError className={styles.error}>{error}</FieldError>
+    </AriaNumberField>
+  );
+}
+
 export interface Option {
   id: string;
   name: string;

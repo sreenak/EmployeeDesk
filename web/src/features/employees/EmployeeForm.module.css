@@ -10,6 +10,27 @@
   gap: 16px 18px;
 }
 
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 18px;
+}
+
 .footer {
   display: flex;
   justify-content: flex-end;
@@ -18,7 +39,8 @@
 }
 
 @media (max-width: 560px) {
-  .grid {
+  .grid,
+  .grid3 {
     grid-template-columns: 1fr;
   }
 }

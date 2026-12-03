@@ -24,6 +24,18 @@ export const employeeSchema = z.object({
     .string()
     .min(1, "Enter the hire date")
     .refine((value) => value <= today(), "Hire date can't be in the future"),
+  work_mode: z.enum(["onsite", "hybrid", "remote"], { error: "Choose where they work" }),
+  allowances: z
+    .number({ error: "Enter annual allowances, or 0" })
+    .int("Use a whole amount")
+    .min(0, "Allowances can't be negative")
+    .max(MAX_SALARY, "That amount looks too large"),
+  bonus_target_percent: z
+    .number({ error: "Enter a bonus target, or 0" })
+    .int("Use a whole percentage")
+    .min(0, "Use 0 to 100")
+    .max(100, "Use 0 to 100"),
+  manager_id: z.number().int().positive().nullable(),
 });
 
 export type EmployeeFormInput = z.input<typeof employeeSchema>;
@@ -31,7 +43,7 @@ export type EmployeeFormValues = z.output<typeof employeeSchema>;
 
 /** Rails reports some errors under association names; map them to form fields. */
 export function fieldForServerError(field: string): keyof EmployeeFormValues | null {
-  const map: Record<string, keyof EmployeeFormValues> = { country: "country_code" };
+  const map: Record<string, keyof EmployeeFormValues> = { country: "country_code", manager: "manager_id" };
   const key = (map[field] ?? field) as keyof EmployeeFormValues;
   return key in employeeSchema.shape ? key : null;
 }

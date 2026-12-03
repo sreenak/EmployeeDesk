@@ -1,6 +1,7 @@
 // Shapes returned by the Rails API (see api/app/serializers and api/app/queries).
 
 export type EmploymentType = "full_time" | "contractor";
+export type WorkMode = "onsite" | "hybrid" | "remote";
 
 export interface Employee {
   id: number;
@@ -15,6 +16,10 @@ export interface Employee {
   salary: number;
   salary_usd: number;
   employment_type: EmploymentType;
+  work_mode: WorkMode;
+  allowances: number;
+  bonus_target_percent: number;
+  manager_id: number | null;
   hired_on: string;
   created_at: string;
   updated_at: string;
@@ -22,8 +27,27 @@ export interface Employee {
 
 export type EmployeeInput = Pick<
   Employee,
-  "full_name" | "email" | "job_title" | "department" | "country_code" | "salary" | "employment_type" | "hired_on"
+  | "full_name"
+  | "email"
+  | "job_title"
+  | "department"
+  | "country_code"
+  | "salary"
+  | "employment_type"
+  | "hired_on"
+  | "work_mode"
+  | "allowances"
+  | "bonus_target_percent"
+  | "manager_id"
 >;
+
+/** Enough to name and link a person (a manager or a direct report). */
+export interface PersonBrief {
+  id: number;
+  employee_code: string;
+  full_name: string;
+  job_title: string;
+}
 
 export interface PageMeta {
   page: number;
@@ -78,9 +102,44 @@ export interface PayPosition {
   reliable: boolean;
 }
 
+export interface Compensation {
+  base: number;
+  allowances: number;
+  bonus_target: number;
+  total_target: number;
+  monthly_fixed: number;
+}
+
+export interface AttendanceMonth {
+  month: string;
+  working_days: number;
+  present_days: number;
+  paid_leave_days: number;
+  sick_leave_days: number;
+  unpaid_leave_days: number;
+  gross: number;
+  loss_of_pay: number;
+  payable: number;
+}
+
 export interface EmployeeDetail {
   data: Employee;
+  manager: PersonBrief | null;
+  direct_reports: { total: number; people: PersonBrief[] };
   pay_position: PayPosition;
+  compensation: Compensation;
+  attendance: {
+    months: AttendanceMonth[];
+    summary: {
+      months: number;
+      working_days: number;
+      present_days: number;
+      attendance_rate: number | null;
+      unpaid_leave_days: number;
+      loss_of_pay: number;
+    };
+  };
+  leave: { year: number; entitlement: number; taken: number; balance: number; sick_days: number; unpaid_days: number };
 }
 
 export interface CountryRow {
@@ -101,6 +160,26 @@ export interface Overview {
   countries: CountryRow[];
   departments: { name: string; headcount: number }[];
   pay_review: { below: number; above: number };
+  compensation: { base_usd: number; allowances_usd: number; bonus_target_usd: number; total_target_usd: number };
+  workforce: {
+    work_modes: { mode: WorkMode; headcount: number }[];
+    employment_types: { type: EmploymentType; headcount: number }[];
+    managers: number;
+    average_team_size: number | null;
+  };
+  attendance: OrgAttendanceMonth[];
+}
+
+export interface OrgAttendanceMonth {
+  month: string;
+  attendance_rate: number | null;
+  working_days: number;
+  present_days: number;
+  paid_leave_days: number;
+  sick_leave_days: number;
+  unpaid_leave_days: number;
+  people_with_unpaid_leave: number;
+  loss_of_pay_usd: number;
 }
 
 export interface CountryInsights {

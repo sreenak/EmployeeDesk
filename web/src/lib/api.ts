@@ -59,6 +59,8 @@ export interface EmployeeQuery extends Query {
   country?: string;
   job_title?: string;
   department?: string;
+  work_mode?: string;
+  manager_id?: number | string;
   sort?: string;
   direction?: "asc" | "desc";
   page?: number;

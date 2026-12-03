@@ -13,8 +13,8 @@ function formatter(currency: string, compact: boolean): Intl.NumberFormat {
     f = new Intl.NumberFormat(LOCALE_FOR_CURRENCY[currency] ?? "en-US", {
       style: "currency",
       currency,
-      maximumFractionDigits: compact ? 1 : 0,
-      minimumFractionDigits: 0,
+      // compact keeps three significant figures: $1.03B, $863M, $39.2K
+      ...(compact ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: 0, minimumFractionDigits: 0 }),
       notation: compact ? "compact" : "standard",
     });
     formatters.set(key, f);
@@ -66,9 +66,27 @@ export const EMPLOYMENT_LABELS: Record<string, string> = {
   contractor: "Contractor",
 };
 
+export const WORK_MODE_LABELS: Record<string, string> = {
+  onsite: "On-site",
+  hybrid: "Hybrid",
+  remote: "Remote",
+};
+
 // Country names that take "the" in running text: "in the United States".
 const NEEDS_ARTICLE = new Set(["United States", "United Kingdom", "Netherlands"]);
 
 export function countryInSentence(name: string): string {
   return NEEDS_ARTICLE.has(name) ? `the ${name}` : name;
+}
+
+/** "2026-11-01" -> "Nov" (or "Nov 2026" with the year). Parsed as a calendar date, not a UTC instant. */
+export function formatMonth(iso: string, withYear = false): string {
+  const [y, m] = iso.split("-").map(Number);
+  const date = new Date(y!, (m ?? 1) - 1, 1);
+  return date.toLocaleDateString("en-US", withYear ? { month: "short", year: "numeric" } : { month: "short" });
+}
+
+export function formatPercent(value: number | null | undefined, digits = 1): string {
+  if (value === null || value === undefined) return "—";
+  return `${value.toFixed(digits)}%`;
 }
