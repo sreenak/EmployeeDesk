@@ -99,6 +99,13 @@ class EmployeeGeneratorTest < ActiveSupport::TestCase
     assert_operator earlier, :>=, with_manager.size * 0.75
   end
 
+  test "contractors never manage anyone" do
+    rows = generator(seed: 5).each(3_000).to_a
+    managers = rows.filter_map(&:manager_id).uniq
+    contractor_ids = rows.select { |r| r.employment_type == "contractor" }.map(&:id)
+    assert_empty managers & contractor_ids
+  end
+
   test "contractors get no allowances or bonus; employees get both" do
     rows = generator.each(1_000).to_a
     contractors, staff = rows.partition { |r| r.employment_type == "contractor" }

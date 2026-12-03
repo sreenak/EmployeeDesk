@@ -12,7 +12,8 @@ module Seeding
   # real cases to surface.
   #
   # Reporting lines: within each country + department, people are ranked by
-  # seniority (a manager title first, then longest tenure) and arranged in a
+  # seniority (employees before contractors, a manager title first, then
+  # longest tenure) and arranged in a
   # tree of at most eight direct reports each, so the most senior person heads
   # the team.
   class EmployeeGenerator
@@ -126,12 +127,14 @@ module Seeding
     end
 
     # Ranked by seniority, the team forms a tree where person i reports to
-    # person (i - 1) / TEAM_SIZE: nobody has more than TEAM_SIZE direct
+    # person (i - 1) / TEAM_SIZE (contractors rank last, so they never manage): nobody has more than TEAM_SIZE direct
     # reports, more senior people sit higher, and depth grows only with the
     # log of team size (US Engineering, ~1,300 people, is 4 levels).
     def assign_managers(rows)
       rows.group_by { |r| [r.country_code, r.department] }.each_value do |team|
-        ranked = team.sort_by { |r| [MANAGER_TITLES.include?(r.job_title) ? 0 : 1, r.hired_on, r.id] }
+        ranked = team.sort_by do |r|
+          [r.employment_type == "contractor" ? 1 : 0, MANAGER_TITLES.include?(r.job_title) ? 0 : 1, r.hired_on, r.id]
+        end
         ranked.each_with_index do |member, i|
           member.manager_id = i.zero? ? nil : ranked[(i - 1) / TEAM_SIZE].id
         end
