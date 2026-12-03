@@ -1,0 +1,26 @@
+.main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 36px 32px 80px;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -40px;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 6px;
+  z-index: 50;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+@media (max-width: 720px) {
+  .main {
+    padding: 24px 16px 60px;
+  }
+}

@@ -1,0 +1,204 @@
+.track {
+  position: relative;
+  height: 22px;
+  width: 100%;
+}
+
+.whisker {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--band-line);
+}
+
+.box {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  background: var(--band-fill);
+  border: 1px solid var(--band);
+  border-radius: 3px;
+}
+
+.median {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+.marker {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  background: var(--marker);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--marker);
+}
+
+/* ---- ladder ---- */
+.ladder {
+  --label-col: minmax(150px, 220px);
+  --value-col: 112px;
+}
+
+.header,
+.row {
+  display: grid;
+  grid-template-columns: var(--label-col) 1fr var(--value-col);
+  gap: 20px;
+  align-items: center;
+}
+
+.header {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.axis {
+  position: relative;
+  height: 1.2em;
+}
+
+.tick {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.tick:first-child {
+  transform: none;
+}
+
+.tick:last-child {
+  transform: translateX(-100%);
+}
+
+.valueHead {
+  text-align: right;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.label:hover .name {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+/* faint vertical grid lines at each axis step */
+.grid {
+  background-image: linear-gradient(to right, var(--line-soft) 1px, transparent 1px);
+  background-repeat: repeat-x;
+}
+
+.value {
+  text-align: right;
+  font-weight: 600;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 14px 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.legend > span {
+  display: inline-block;
+  margin-left: 8px;
+}
+
+.legend > span:first-child {
+  margin-left: 0;
+}
+
+.legendWhisker {
+  width: 18px;
+  height: 2px;
+  background: var(--band-line);
+}
+
+.legendBox {
+  width: 18px;
+  height: 10px;
+  background: var(--band-fill);
+  border: 1px solid var(--band);
+  border-radius: 2px;
+}
+
+.legendMedian {
+  width: 3px;
+  height: 12px;
+  background: var(--ink);
+}
+
+.legendMarker {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--marker);
+}
+
+@media (max-width: 720px) {
+  .ladder {
+    --label-col: 1fr;
+    --value-col: auto;
+  }
+  .header {
+    display: none;
+  }
+  .row {
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+  }
+  .grid {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
