@@ -9,6 +9,7 @@ module Insights
         payroll_usd: countries.sum { |c| c[:payroll_usd] },
         median_usd: org_median_usd,
         countries: countries,
+        departments: departments,
         pay_review: PayReview.new.counts
       }
     end
@@ -35,6 +36,11 @@ module Insights
           payroll_usd: (row["payroll"].to_d * rate).round
         }
       end
+    end
+
+    def departments
+      Employee.group(:department).order(Arel.sql("COUNT(*) DESC"), :department).count
+              .map { |name, headcount| { name: name, headcount: headcount } }
     end
 
     def org_median_usd

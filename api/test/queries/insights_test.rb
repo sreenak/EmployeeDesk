@@ -69,6 +69,7 @@ class InsightsTest < ActiveSupport::TestCase
     assert_equal 18_000, india[:usd][:median]             # 1.5M INR x 0.012
     assert_equal 545_400 + 36_000, overview[:payroll_usd]
     assert_equal 64_800, overview[:median_usd]            # median of all 9 salaries in USD
+    assert_equal [{ name: "Engineering", headcount: 7 }, { name: "Data", headcount: 2 }], overview[:departments]
   end
 
   # --- Role comparison -------------------------------------------------------
