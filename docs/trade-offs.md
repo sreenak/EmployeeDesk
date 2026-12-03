@@ -1,0 +1,24 @@
+# Trade-offs and what I'd do next
+
+| Decision | Why | Cost / what would change it |
+|---|---|---|
+| Salary in **local currency**, USD only for comparison | That is how people are paid; no exchange rate baked into payroll data | Cross-country views depend on a rate table |
+| **Fixed reference FX rates** in `Country::REFERENCE` | Deterministic, testable, explainable ("reporting rates as of …") | Not live. Next: a dated `fx_rates` table refreshed daily, insights pinned to a rate date |
+| **Median + quartiles** alongside average | Pay is skewed; HR reasons in bands | More numbers on screen — mitigated by drawing bands instead of listing them |
+| **Compa-ratio vs same title + country**, peer groups ≥ 5 | Standard HR measure; small groups are noise | Ignores level/tenure. Next: job levels (L1–L6) as part of the peer group |
+| Insights computed **on request in SQL** | Always correct after an edit; < 60 ms at 10k rows | At ~1M rows: materialised views refreshed on write, or a nightly snapshot |
+| **Offset pagination** | Simple, supports "page N of M" | Deep pages slow at very large sizes → keyset pagination |
+| **Hard delete** | The brief asks for delete | Real HR needs history: soft delete + an audit log of salary changes |
+| **No authentication** | Out of scope for the exercise | Next: SSO, roles (HR admin vs. viewer), field-level access to salary |
+| `COPY` seeding with `TRUNCATE` | ~0.5 s, idempotent, transactional | Seeding wipes manual edits by design (it is a dev/demo tool); production start uses `compa:seed_if_empty` instead |
+| **React Aria Components** + own styles instead of a styled kit | Accessibility from a mature library, a look that is ours | More CSS to own than with a ready-made kit |
+| Pay bands drawn with **HTML/CSS percentages**, histogram with **Observable Plot** | Bands are simple and responsive without measuring the DOM; Plot handles axes well | Two charting approaches; acceptable for two chart types |
+| Next.js pages as **client components** fetching via TanStack Query | Highly interactive (filters, edits, instant invalidation) | No server-rendered data on first paint. Next: prefetch on the server and hydrate the query cache |
+
+## Not built (yet)
+
+* Salary history and effective-dated changes (raises, promotions)
+* Bonus / equity / total compensation
+* CSV import/export for bulk updates
+* Gender/diversity pay-gap analysis (needs data the brief doesn't include, and careful handling)
+* Audit log of who changed what
