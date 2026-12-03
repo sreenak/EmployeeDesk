@@ -120,4 +120,53 @@ class EmployeesApiTest < ActionDispatch::IntegrationTest
     assert_equal ["Data"], json["departments"]
     assert_equal %w[full_time contractor], json["employment_types"]
   end
+
+  test "the profile includes the reporting line and the pay, leave and attendance statement" do
+    head = create_employee(full_name: "Head Person")
+    asha = create_employee(full_name: "Asha Rao", manager: head, salary: 1_200_000, allowances: 360_000,
+                           bonus_target_percent: 10)
+    create_employee(full_name: "Report One", manager: asha)
+    asha.attendance_months.create!(month: Date.new(2026, 11, 1), working_days: 21, unpaid_leave_days: 1)
+
+    get "/api/employees/#{asha.id}"
+
+    assert_equal "Head Person", json["manager"]["full_name"]
+    assert_equal 1, json["direct_reports"]["total"]
+    assert_equal ["Report One"], json["direct_reports"]["people"].pluck("full_name")
+    assert_equal 1_680_000, json["compensation"]["total_target"]
+    assert_equal [4_762], json["attendance"]["months"].pluck("loss_of_pay") # 100,000 / 21
+    assert_equal 24, json["leave"]["entitlement"]
+  end
+
+  test "creates and updates the work details" do
+    head = create_employee
+    post "/api/employees", params: valid_params(manager_id: head.id, work_mode: "remote", allowances: 5_000,
+                                                bonus_target_percent: 12)
+    assert_response :created
+    created = json["data"]
+    assert_equal [head.id, "remote", 5_000, 12],
+                 created.values_at("manager_id", "work_mode", "allowances", "bonus_target_percent")
+
+    patch "/api/employees/#{created['id']}", params: { employee: { manager_id: "" } }
+    assert_response :success
+    assert_nil json["data"]["manager_id"]
+  end
+
+  test "rejects a reporting loop with a field error" do
+    head = create_employee
+    member = create_employee(manager: head)
+
+    patch "/api/employees/#{head.id}", params: { employee: { manager_id: member.id } }
+    assert_response :unprocessable_entity
+    assert json["error"]["fields"].key?("manager"), json.inspect
+  end
+
+  test "filters by manager and work mode" do
+    head = create_employee
+    create_employee(full_name: "Remote Report", manager: head, work_mode: "remote")
+    create_employee(full_name: "Office Report", manager: head, work_mode: "onsite")
+
+    get "/api/employees", params: { manager_id: head.id, work_mode: "remote" }
+    assert_equal ["Remote Report"], json["data"].pluck("full_name")
+  end
 end

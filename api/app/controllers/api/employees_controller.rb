@@ -3,9 +3,12 @@ module Api
     include Paginates
     include CachedJson
 
-    PERMITTED = %i[full_name email job_title department country_code salary employment_type hired_on].freeze
+    PERMITTED = %i[full_name email job_title department country_code salary employment_type hired_on
+                   work_mode allowances bonus_target_percent manager_id].freeze
+    REPORTS_SHOWN = 8
 
-    # GET /api/employees?q=&country=&job_title=&department=&employment_type=&sort=&direction=&page=&per_page=
+    # GET /api/employees?q=&country=&job_title=&department=&employment_type=&work_mode=&manager_id=
+    #                   &sort=&direction=&page=&per_page=
     def index
       return unless stale?(etag: ["employees", request.query_parameters.sort, data_version])
 
@@ -13,15 +16,23 @@ module Api
       render json: { data: EmployeeSerializer.many(records), meta: meta }
     end
 
-    # GET /api/employees/:id — includes where the person sits in their pay band
+    # GET /api/employees/:id — the profile: reporting line, where the person
+    # sits in their pay band, and their pay, leave and attendance statement.
     def show
-      employee = Employee.includes(:country).find(params[:id])
+      employee = Employee.includes(:country, :manager).find(params[:id])
       # pay position depends on the whole peer group, so key on the data version
       return unless stale?(etag: ["employee", employee.id, data_version])
 
+      reports = employee.direct_reports
       render json: {
         data: EmployeeSerializer.new(employee).as_json,
-        pay_position: Insights::PayPosition.new(employee).call
+        manager: EmployeeSerializer.brief(employee.manager),
+        direct_reports: {
+          total: reports.count,
+          people: reports.order(:full_name).limit(REPORTS_SHOWN).map { |r| EmployeeSerializer.brief(r) }
+        },
+        pay_position: Insights::PayPosition.new(employee).call,
+        **Payroll::EmployeeStatement.new(employee).call
       }
     end
 
@@ -61,6 +72,8 @@ module Api
       scope = scope.where(job_title: params[:job_title]) if params[:job_title].present?
       scope = scope.where(department: params[:department]) if params[:department].present?
       scope = scope.where(employment_type: params[:employment_type]) if params[:employment_type].present?
+      scope = scope.where(work_mode: params[:work_mode]) if params[:work_mode].present?
+      scope = scope.where(manager_id: params[:manager_id]) if params[:manager_id].present?
       scope.order(sort_order)
     end
 
