@@ -55,7 +55,7 @@ module Insights
       <<~SQL
         WITH peers AS (
           SELECT country_code, job_title, COUNT(*) AS headcount,
-                 PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) AS median
+                 CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary) AS numeric) AS median
           FROM employees
           WHERE (CAST(:country AS text) IS NULL OR country_code = :country)
           GROUP BY country_code, job_title

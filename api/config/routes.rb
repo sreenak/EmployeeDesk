@@ -4,5 +4,12 @@ Rails.application.routes.draw do
   namespace :api do
     resources :employees, only: %i[index show create update destroy]
     resource :meta, only: :show, controller: :meta
+
+    scope :insights, controller: :insights, as: :insights do
+      get :overview
+      get "countries/:code", action: :country, as: :country
+      get :roles, action: :role
+      get :pay_review
+    end
   end
 end
