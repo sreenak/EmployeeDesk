@@ -1,0 +1,155 @@
+.attention {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--low);
+}
+
+.attention p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.attentionLink {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 22px;
+  border-top: 1px solid var(--line);
+}
+
+.figures > div {
+  padding: 14px 16px 0 0;
+}
+
+.figures > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--line-soft);
+}
+
+.figures dt {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.figures dd {
+  margin: 2px 0 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.answer {
+  margin: 16px 0 14px;
+  font-size: 1.1rem;
+  color: var(--ink-2);
+  max-width: 75ch;
+}
+
+.picker {
+  max-width: 340px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.toolbar > * {
+  min-width: 200px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+}
+
+.compa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.compaBar {
+  position: relative;
+  width: 90px;
+  height: 8px;
+  background: var(--line-soft);
+  border-radius: 4px;
+}
+
+.compaCentre {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--ink-3);
+}
+
+.compaFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+}
+
+.compaLow {
+  background: var(--low);
+}
+
+.compaHigh {
+  background: var(--high);
+}
+
+.toggle {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.toggle button {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.toggle button:last-child {
+  border-right: 0;
+}
+
+.toggle button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

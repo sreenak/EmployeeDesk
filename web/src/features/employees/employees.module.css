@@ -1,0 +1,108 @@
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(240px, 2fr) repeat(3, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+
+.searchBox {
+  align-self: end;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.range {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.pagerButtons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pageOf {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 10px 20px;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--ink-3);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 550;
+}
+
+.salary {
+  font-size: var(--text-xl);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.salaryUsd {
+  color: var(--ink-3);
+  font-weight: 500;
+  font-size: var(--text-md);
+  margin-left: 8px;
+}
+
+.position {
+  margin: 10px 0 18px;
+  color: var(--ink-2);
+  font-size: 1.05rem;
+  max-width: 70ch;
+}
+
+.note {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  margin: 12px 0 0;
+}
+
+.confirmText {
+  margin: 0 0 20px;
+  color: var(--ink-2);
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .searchBox {
+    grid-column: 1 / -1;
+  }
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 2px 0;
+  }
+  .facts dd {
+    margin-bottom: 10px;
+  }
+}
