@@ -29,7 +29,8 @@
 
 @media (max-width: 900px) {
   .shell {
-    grid-template-columns: 1fr;
+    /* minmax(0, …) stops the scrolling nav from widening the page */
+    grid-template-columns: minmax(0, 1fr);
     background: var(--canvas);
   }
   .main {
