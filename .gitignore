@@ -1,0 +1,14 @@
+.DS_Store
+.env
+*.log
+/api/log/*
+/api/tmp/*
+/api/storage/*
+/api/.bundle
+/api/vendor/bundle
+/api/config/master.key
+/web/node_modules
+/web/.next
+/web/out
+/web/coverage
+/web/*.tsbuildinfo
