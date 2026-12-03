@@ -58,4 +58,32 @@ class CachingTest < ActionDispatch::IntegrationTest
     get "/api/employees", headers: { "Accept-Encoding" => "gzip" }
     assert_equal "gzip", response.headers["Content-Encoding"]
   end
+
+  test "a deploy that changes response code invalidates old ETags even when the data is unchanged" do
+    get "/api/insights/overview"
+    old_etag = response.headers["ETag"]
+
+    with_revision("next-release") do
+      get "/api/insights/overview", headers: { "If-None-Match" => old_etag }
+      assert_response :success # not 304: the browser must get the new shape
+      refute_equal old_etag, response.headers["ETag"]
+    end
+  end
+
+  test "the response revision is a stable fingerprint of the code" do
+    assert_equal ResponseRevision.compute, ResponseRevision.compute
+    assert_match(/\A\h{12}\z/, ResponseRevision.compute)
+  end
+
+  private
+
+  def with_revision(value)
+    original = ResponseRevision::VALUE
+    ResponseRevision.send(:remove_const, :VALUE)
+    ResponseRevision.const_set(:VALUE, value)
+    yield
+  ensure
+    ResponseRevision.send(:remove_const, :VALUE)
+    ResponseRevision.const_set(:VALUE, original)
+  end
 end

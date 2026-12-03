@@ -10,7 +10,7 @@ module Api
     # GET /api/employees?q=&country=&job_title=&department=&employment_type=&work_mode=&manager_id=
     #                   &sort=&direction=&page=&per_page=
     def index
-      return unless stale?(etag: ["employees", request.query_parameters.sort, data_version])
+      return unless stale?(etag: ["employees", request.query_parameters.sort, response_version])
 
       records, meta = paginate(filtered_scope)
       render json: { data: EmployeeSerializer.many(records), meta: meta }
@@ -21,7 +21,7 @@ module Api
     def show
       employee = Employee.includes(:country, :manager).find(params[:id])
       # pay position depends on the whole peer group, so key on the data version
-      return unless stale?(etag: ["employee", employee.id, data_version])
+      return unless stale?(etag: ["employee", employee.id, response_version])
 
       reports = employee.direct_reports
       render json: {

@@ -6,8 +6,8 @@ module Insights
   module Cache
     module_function
 
-    def fetch(name, *parts, version: Employee.data_version, &block)
-      Rails.cache.fetch(["insights/v1", name, *parts, version], expires_in: 12.hours, &block)
+    def fetch(name, *parts, version: [ResponseRevision::VALUE, Employee.data_version], &block)
+      Rails.cache.fetch(["insights", name, *parts, version], expires_in: 12.hours, &block)
     end
   end
 end
