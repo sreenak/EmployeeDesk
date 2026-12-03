@@ -1,6 +1,6 @@
 .toolbar {
   display: grid;
-  grid-template-columns: minmax(240px, 2fr) repeat(3, minmax(150px, 1fr));
+  grid-template-columns: minmax(240px, 2fr) repeat(4, minmax(140px, 1fr));
   gap: 12px;
   align-items: end;
   margin-bottom: 18px;
@@ -221,4 +221,30 @@
   margin: 0;
   font-weight: 550;
   overflow-wrap: anywhere;
+}
+
+.filterNote {
+  margin: -4px 0 14px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: var(--text-sm);
+}
+
+.filterNote a {
+  color: inherit;
+  font-weight: 650;
+}
+
+.linkButton {
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
 }

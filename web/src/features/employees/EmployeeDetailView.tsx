@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { Briefcase, Building2, CalendarDays, Hash, Mail, MapPin, Pencil, Trash2, UserRound } from "lucide-react";
+import { Briefcase, Building2, CalendarDays, Hash, Laptop, Mail, MapPin, Pencil, Trash2, UserRound } from "lucide-react";
 import { useDeleteEmployee, useEmployee, useMeta, useUpdateEmployee } from "@/lib/queries";
 import {
   countryInSentence,
   describeCompaRatio,
   EMPLOYMENT_LABELS,
+  WORK_MODE_LABELS,
   formatDate,
   formatMoney,
   formatNumber,
@@ -20,6 +21,7 @@ import { Avatar, Chip } from "@/components/ui/data";
 import { ErrorState, Grid, Loading, Modal, PageHeader, Section } from "@/components/ui/layout";
 import { ApiError } from "@/lib/api";
 import { EmployeeForm } from "./EmployeeForm";
+import { LeaveAndAttendance, PayBreakdown, ReportingLine } from "./ProfileSections";
 import styles from "./employees.module.css";
 
 export function EmployeeDetailView({ id }: { id: string }) {
@@ -74,6 +76,9 @@ export function EmployeeDetailView({ id }: { id: string }) {
             </Chip>
             <Chip>{EMPLOYMENT_LABELS[e.employment_type] ?? e.employment_type}</Chip>
             <Chip>
+              <Laptop size={12} aria-hidden="true" /> {WORK_MODE_LABELS[e.work_mode] ?? e.work_mode}
+            </Chip>
+            <Chip>
               <CalendarDays size={12} aria-hidden="true" /> {years > 0 ? `${years} year${years === 1 ? "" : "s"}` : "New joiner"}
             </Chip>
           </div>
@@ -92,12 +97,12 @@ export function EmployeeDetailView({ id }: { id: string }) {
       {saved && <Callout tone="success">Changes saved.</Callout>}
 
       <Grid layout="main_side">
-        <Section title="Pay">
+        <Section title="Pay position">
           <div className={styles.payHead}>
             <div>
               <p className={styles.salary}>{money(e.salary)}</p>
               <p className={styles.salaryCaption}>
-                Annual gross salary
+                Annual base salary
                 {e.currency !== "USD" && <> (about {formatMoney(e.salary_usd, "USD")})</>}
               </p>
             </div>
@@ -183,7 +188,10 @@ export function EmployeeDetailView({ id }: { id: string }) {
               <dt>
                 <UserRound size={15} aria-hidden="true" /> Employment
               </dt>
-              <dd>{EMPLOYMENT_LABELS[e.employment_type] ?? e.employment_type}</dd>
+              <dd>
+                {EMPLOYMENT_LABELS[e.employment_type] ?? e.employment_type},{" "}
+                {(WORK_MODE_LABELS[e.work_mode] ?? e.work_mode).toLowerCase()}
+              </dd>
             </div>
             <div>
               <dt>
@@ -194,6 +202,12 @@ export function EmployeeDetailView({ id }: { id: string }) {
           </dl>
           <p className={styles.note}>Last updated {formatDate(e.updated_at)}</p>
         </Section>
+      </Grid>
+
+      <Grid layout="thirds">
+        <PayBreakdown detail={data} />
+        <LeaveAndAttendance detail={data} />
+        <ReportingLine detail={data} />
       </Grid>
 
       {meta.data && (
@@ -221,6 +235,14 @@ export function EmployeeDetailView({ id }: { id: string }) {
             <p className={styles.confirmText}>
               This permanently removes {e.full_name} ({e.employee_code}) and their salary from every report. This
               can&apos;t be undone.
+              {data.direct_reports.total > 0 && (
+                <>
+                  {" "}
+                  {formatNumber(data.direct_reports.total)}{" "}
+                  {data.direct_reports.total === 1 ? "person reports" : "people report"} to them and will be left
+                  without a manager.
+                </>
+              )}
             </p>
             {remove.error && <Callout tone="error">{remove.error.message}</Callout>}
             <div className={styles.confirmActions}>

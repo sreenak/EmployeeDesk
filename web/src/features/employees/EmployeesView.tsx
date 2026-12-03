@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { EmployeeQuery } from "@/lib/api";
-import { useCreateEmployee, useEmployees, useMeta } from "@/lib/queries";
-import { formatDate, formatMoney, formatNumber } from "@/lib/format";
+import { useCreateEmployee, useEmployee, useEmployees, useMeta } from "@/lib/queries";
+import { formatDate, formatMoney, formatNumber, WORK_MODE_LABELS } from "@/lib/format";
 import { UserPlus } from "lucide-react";
 import { Button, SearchField, SelectField } from "@/components/ui/controls";
 import { Avatar, Chip } from "@/components/ui/data";
@@ -25,6 +25,20 @@ const COLUMNS = [
   { key: "hired_on", label: "Hired", numeric: true },
 ] as const;
 
+/** Shown when the list is narrowed to one manager's direct reports. */
+function ManagerFilterNote({ id, onClear }: { id: string; onClear: () => void }) {
+  const manager = useEmployee(id);
+  return (
+    <p className={styles.filterNote}>
+      Showing the direct reports of{" "}
+      {manager.data ? <Link href={`/employees/${id}`}>{manager.data.data.full_name}</Link> : "one manager"}.{" "}
+      <button type="button" onClick={onClear} className={styles.linkButton}>
+        Show everyone
+      </button>
+    </p>
+  );
+}
+
 /** Reads list state from the URL so filtered views can be shared and bookmarked. */
 function useListState() {
   const params = useSearchParams();
@@ -36,6 +50,8 @@ function useListState() {
     country: params.get("country") ?? "",
     job_title: params.get("job_title") ?? "",
     department: params.get("department") ?? "",
+    work_mode: params.get("work_mode") ?? "",
+    manager_id: params.get("manager_id") ?? "",
     sort: params.get("sort") ?? "full_name",
     direction: params.get("direction") === "desc" ? "desc" : "asc",
     page: Number(params.get("page") ?? 1),
@@ -136,9 +152,17 @@ export function EmployeesView() {
                 value={query.department || ALL}
                 onChange={(v) => update({ department: v === ALL ? null : v })}
               />
+              <SelectField
+                label="Work mode"
+                options={[{ id: ALL, name: "All work modes" }, ...Object.entries(WORK_MODE_LABELS).map(([id, name]) => ({ id, name }))]}
+                value={query.work_mode || ALL}
+                onChange={(v) => update({ work_mode: v === ALL ? null : v })}
+              />
             </>
           )}
         </div>
+
+        {query.manager_id && <ManagerFilterNote id={String(query.manager_id)} onClear={() => update({ manager_id: null })} />}
 
         {list.isPending ? (
           <Loading label="Loading employees…" />
