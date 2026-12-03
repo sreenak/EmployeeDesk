@@ -48,13 +48,16 @@ interface BandLadderProps {
   valueLabel?: string;
   marker?: number | null;
   markerLabel?: string;
+  /** Fewer axis ticks for narrow containers */
+  tickCount?: number;
 }
 
 /** Several pay bands on one shared axis — the core comparison view of the app. */
-export function BandLadder({ rows, currency, valueLabel = "Median", marker, markerLabel }: BandLadderProps) {
+export function BandLadder({ rows, currency, valueLabel = "Median", marker, markerLabel, tickCount = 4 }: BandLadderProps) {
   const [lo, hi, step] = domainFor(
     rows.map((r) => r.band),
     marker != null ? [marker] : [],
+    tickCount,
   );
   const axis = ticks(lo, hi, step);
 

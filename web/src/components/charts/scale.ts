@@ -16,10 +16,10 @@ export function ticks(lo: number, hi: number, step: number): number[] {
 }
 
 /** Shared domain for several bands so they can be compared on one axis. */
-export function domainFor(bands: Band[], extra: number[] = []): [number, number, number] {
+export function domainFor(bands: Band[], extra: number[] = [], tickCount = 4): [number, number, number] {
   const values = bands.flatMap((b) => [b.min, b.max]).concat(extra).filter((v): v is number => v !== null);
   if (values.length === 0) return [0, 1, 1];
-  return niceDomain(Math.min(...values), Math.max(...values));
+  return niceDomain(Math.min(...values), Math.max(...values), tickCount);
 }
 
 const clampPct = (v: number) => Math.min(100, Math.max(0, v));

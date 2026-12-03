@@ -1,38 +1,67 @@
 /* EmployeeDesk design tokens.
-   Ink on a cool neutral canvas; ledger green is reserved for pay bands,
-   violet for "this person". Status colours carry meaning only alongside text. */
+   Calm neutral greys for text and surfaces, deep teal for navigation and
+   primary actions, a fixed categorical palette for charts, and status
+   colours that always appear together with words. */
 :root {
-  --canvas: #f3f4f7;
+  --canvas: #f5f7f8;
   --surface: #ffffff;
-  --ink: #191b29;
-  --ink-2: #4f5366;
-  --ink-3: #7f8396;
-  --line: #dfe2ea;
-  --line-soft: #eceef3;
+  --surface-2: #f9fafb;
+  --ink: #101828;
+  --ink-2: #475467;
+  --ink-3: #667085;
+  --line: #e4e7ec;
+  --line-soft: #f0f2f5;
 
-  --band: #0d7a68;
-  --band-fill: #c9ebe3;
-  --band-line: #8fc9bc;
-  --marker: #5a3fd0;
-  --accent-ink: #0b5e50;
+  --sidebar: #0b2b2e;
+  --sidebar-ink: #c7dcd9;
+  --sidebar-ink-strong: #ffffff;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active: rgba(255, 255, 255, 0.11);
 
-  --low: #b42318;
-  --low-soft: #fdecea;
-  --high: #8f5b00;
-  --high-soft: #fdf3dc;
-  --ok: #1d7a49;
-  --ok-soft: #e3f4ea;
+  --accent: #0e9384;
+  --accent-strong: #107569;
+  --accent-soft: #e6f4f1;
+  --accent-ink: #0b6b60;
+
+  /* pay bands */
+  --band: #0e9384;
+  --band-fill: #ccefe9;
+  --band-line: #7fcfc3;
+  --marker: #7a5af8;
+
+  /* status */
+  --low: #d92d20;
+  --low-soft: #fef3f2;
+  --high: #b54708;
+  --high-soft: #fffaeb;
+  --ok: #067647;
+  --ok-soft: #ecfdf3;
+
+  /* categorical chart palette (countries, departments) */
+  --cat-1: #0e9384;
+  --cat-2: #4e5ba6;
+  --cat-3: #dc6803;
+  --cat-4: #c11574;
+  --cat-5: #2e90fa;
+  --cat-6: #669f2a;
+  --cat-7: #7a5af8;
+  --cat-8: #e04f16;
+  --cat-9: #15b79e;
+  --cat-10: #6172f3;
 
   --font: "Public Sans Variable", "Helvetica Neue", Arial, sans-serif;
   --text-xs: 0.78rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.75rem;
-  --text-2xl: 2.5rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.6rem;
+  --text-2xl: 2rem;
 
   --radius: 8px;
-  --focus: 0 0 0 3px rgba(90, 63, 208, 0.35);
+  --radius-lg: 12px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
+  --focus: 0 0 0 4px rgba(14, 147, 132, 0.22);
 
   color-scheme: light;
 }
@@ -59,7 +88,7 @@ h1,
 h2,
 h3 {
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 a {
@@ -69,7 +98,7 @@ a {
 :focus-visible {
   outline: none;
   box-shadow: var(--focus);
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .visually-hidden {

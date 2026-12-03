@@ -91,3 +91,21 @@ th[aria-sort="descending"] .sortButton {
   text-align: center;
   color: var(--ink-3);
 }
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.table thead th {
+  background: var(--surface-2);
+}
+
+.table thead th:first-child {
+  border-top-left-radius: 8px;
+}
+
+.table thead th:last-child {
+  border-top-right-radius: 8px;
+}

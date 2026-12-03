@@ -27,18 +27,21 @@
 }
 
 .primary {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
+  box-shadow: var(--shadow);
 }
 
 .primary[data-hovered] {
-  background: #2c2f45;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
 }
 
 .secondary {
   background: var(--surface);
   color: var(--ink);
+  box-shadow: var(--shadow);
 }
 
 .secondary[data-hovered] {
@@ -89,7 +92,7 @@
 .input[data-focused],
 .input:focus-visible {
   outline: none;
-  border-color: var(--marker);
+  border-color: var(--accent);
   box-shadow: var(--focus);
 }
 

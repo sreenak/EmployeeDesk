@@ -47,6 +47,10 @@ export function Section({
   );
 }
 
+export function Grid({ layout = "halves", children }: { layout?: "halves" | "main_side"; children: ReactNode }) {
+  return <div className={clsx(styles.grid, styles[`grid_${layout}`])}>{children}</div>;
+}
+
 /** Figures emphasised inside running text: the app's way of stating insights. */
 export function Fig({ children, tone }: { children: ReactNode; tone?: "low" | "high" }) {
   return <strong className={clsx(styles.fig, tone && styles[tone])}>{children}</strong>;
