@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ArrowDownRight, ArrowUpRight, Calculator, TrendingUp, Users } from "lucide-react";
 import { useCountryInsights, useMeta } from "@/lib/queries";
 import { countryInSentence, formatMoney, formatNumber } from "@/lib/format";
 import { BandLadder } from "@/components/charts/PayBand";
 import { Histogram } from "@/components/charts/Histogram";
 import { SelectField } from "@/components/ui/controls";
-import { ErrorState, Fig, Loading, PageHeader, Section } from "@/components/ui/layout";
+import { StatCard, StatRow } from "@/components/ui/data";
+import { ErrorState, Fig, Grid, Loading, PageHeader, Section } from "@/components/ui/layout";
 import t from "@/components/table/table.module.css";
 import styles from "./insights.module.css";
 
@@ -34,16 +36,15 @@ export function CountryView({ code }: { code: string }) {
   return (
     <>
       <PageHeader
-        eyebrow={<Link href="/">Overview</Link>}
+        eyebrow={<Link href="/countries">Countries</Link>}
         title={country.name}
         lede={
           summary.headcount === 0 ? (
             <>Nobody is employed in {where} yet.</>
           ) : (
             <>
-              <Fig>{formatNumber(summary.headcount)}</Fig> people in {where} are paid between{" "}
-              <Fig>{money(summary.min)}</Fig> and <Fig>{money(summary.max)}</Fig> a year. The average is{" "}
-              <Fig>{money(summary.average)}</Fig>; half earn less than <Fig>{money(summary.median)}</Fig>.
+              <Fig>{formatNumber(summary.headcount)}</Fig> people, paid in {country.currency}. Half earn less than{" "}
+              <Fig>{money(summary.median)}</Fig> a year.
             </>
           )
         }
@@ -62,69 +63,69 @@ export function CountryView({ code }: { code: string }) {
 
       {summary.headcount > 0 && (
         <>
-          <Section title={`Salaries in ${where}`} description={`Annual gross pay in ${country.currency}.`}>
-            <dl className={styles.figures}>
-              <div>
-                <dt>Minimum</dt>
-                <dd>{money(summary.min)}</dd>
-              </div>
-              <div>
-                <dt>Average</dt>
-                <dd>{money(summary.average)}</dd>
-              </div>
-              <div>
-                <dt>Median</dt>
-                <dd>{money(summary.median)}</dd>
-              </div>
-              <div>
-                <dt>Maximum</dt>
-                <dd>{money(summary.max)}</dd>
-              </div>
-            </dl>
-            <Histogram buckets={data.distribution} currency={country.currency} median={summary.median} />
-          </Section>
+          <StatRow>
+            <StatCard icon={Users} tone="accent" label="Employees" value={formatNumber(summary.headcount)} hint={`${data.by_job_title.length} job titles`} />
+            <StatCard icon={ArrowDownRight} label="Minimum salary" value={money(summary.min)} hint="Lowest annual salary" />
+            <StatCard icon={Calculator} tone="accent" label="Average salary" value={money(summary.average)} hint={`Median ${money(summary.median)}`} />
+            <StatCard icon={ArrowUpRight} label="Maximum salary" value={money(summary.max)} hint="Highest annual salary" />
+          </StatRow>
 
-          <Section
-            title="Average salary for a job title"
-            description={`Pick a job title to see what people in that role earn in ${where}.`}
-          >
-            <SelectField
-              label="Job title"
-              className={styles.picker}
-              options={titles.map((name) => ({ id: name, name }))}
-              value={jobTitle}
-              onChange={setChosenTitle}
-              placeholder="Choose a job title"
-            />
-            {selected && selected.headcount > 0 && (
-              <>
-                <p className={styles.answer} aria-live="polite">
-                  <Fig>{formatNumber(selected.headcount)}</Fig> {selected.name}
-                  {selected.headcount === 1 ? "" : "s"} in {where} earn <Fig>{money(selected.average)}</Fig> on
-                  average. The middle half earn between <Fig>{money(selected.p25)}</Fig> and{" "}
-                  <Fig>{money(selected.p75)}</Fig>.
-                </p>
-                <BandLadder
-                  currency={country.currency}
-                  valueLabel="Average"
-                  rows={[
-                    {
-                      key: selected.name,
-                      label: selected.name,
-                      detail: `${formatNumber(selected.headcount)} people`,
-                      band: selected,
-                      value: selected.average,
-                      href: `/employees?country=${country.code}&job_title=${encodeURIComponent(selected.name)}`,
-                    },
-                  ]}
-                />
-              </>
-            )}
-          </Section>
+          <Grid layout="halves">
+            <Section title="Average salary for a job title" description={`What people in one role earn in ${where}.`}>
+              <SelectField
+                label="Job title"
+                className={styles.picker}
+                options={titles.map((name) => ({ id: name, name }))}
+                value={jobTitle}
+                onChange={setChosenTitle}
+                placeholder="Choose a job title"
+              />
+              {selected && selected.headcount > 0 && (
+                <>
+                  <div className={styles.answerFigure} aria-live="polite">
+                    <span className={styles.answerValue}>{money(selected.average)}</span>
+                    <span className={styles.answerLabel}>
+                      average for {formatNumber(selected.headcount)} {selected.name}
+                      {selected.headcount === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                  <dl className={styles.miniStats}>
+                    <div>
+                      <dt>Minimum</dt>
+                      <dd>{money(selected.min)}</dd>
+                    </div>
+                    <div>
+                      <dt>Median</dt>
+                      <dd>{money(selected.median)}</dd>
+                    </div>
+                    <div>
+                      <dt>Maximum</dt>
+                      <dd>{money(selected.max)}</dd>
+                    </div>
+                  </dl>
+                  <Link
+                    className={styles.inlineLink}
+                    href={`/employees?country=${country.code}&job_title=${encodeURIComponent(selected.name)}`}
+                  >
+                    View these {formatNumber(selected.headcount)} people
+                  </Link>
+                </>
+              )}
+            </Section>
+
+            <Section title="Salary distribution" description={`How many people earn each range, in ${country.currency}.`}>
+              <Histogram buckets={data.distribution} currency={country.currency} median={summary.median} />
+            </Section>
+          </Grid>
 
           <Section
             title="Pay bands by job title"
             description="Highest median first. Select a role to see the people in it."
+            actions={
+              <span className={styles.sectionNote}>
+                <TrendingUp size={15} aria-hidden="true" /> {country.currency}
+              </span>
+            }
           >
             <BandLadder
               currency={country.currency}

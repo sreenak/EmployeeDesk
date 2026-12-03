@@ -99,6 +99,7 @@ export interface Overview {
   payroll_usd: number;
   median_usd: number | null;
   countries: CountryRow[];
+  departments: { name: string; headcount: number }[];
   pay_review: { below: number; above: number };
 }
 

@@ -4,7 +4,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMeta, useRoleComparison } from "@/lib/queries";
 import { countryInSentence, formatMoney, formatNumber } from "@/lib/format";
 import { BandLadder } from "@/components/charts/PayBand";
+import { ArrowDownRight, ArrowUpRight, Users } from "lucide-react";
 import { SelectField } from "@/components/ui/controls";
+import { StatCard, StatRow } from "@/components/ui/data";
 import { ErrorState, Fig, Loading, PageHeader, Section } from "@/components/ui/layout";
 import t from "@/components/table/table.module.css";
 import styles from "./insights.module.css";
@@ -57,6 +59,13 @@ export function RolesView() {
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : (
         <>
+          {top && bottom && (
+            <StatRow>
+              <StatCard icon={Users} tone="accent" label={`${data.job_title}s`} value={formatNumber(data.headcount)} hint={`In ${data.countries.length} countries`} />
+              <StatCard icon={ArrowUpRight} label="Highest median" value={formatMoney(top.usd.median, "USD")} hint={top.name} />
+              <StatCard icon={ArrowDownRight} label="Lowest median" value={formatMoney(bottom.usd.median, "USD")} hint={bottom.name} />
+            </StatRow>
+          )}
           <Section
             title={`${data.job_title}: pay bands in US dollars`}
             description={`${formatNumber(data.headcount)} people. Converted at fixed reference rates; highest median first.`}

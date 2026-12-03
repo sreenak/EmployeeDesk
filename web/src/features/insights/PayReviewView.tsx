@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { useMeta, usePayReview } from "@/lib/queries";
 import { describeCompaRatio, formatMoney, formatNumber } from "@/lib/format";
+import { ArrowDownRight, ArrowUpRight, UsersRound } from "lucide-react";
 import { Button, SelectField } from "@/components/ui/controls";
-import { ErrorState, Fig, Loading, PageHeader, Section } from "@/components/ui/layout";
+import { Avatar, StatCard, StatRow } from "@/components/ui/data";
+import { ErrorState, Loading, PageHeader, Section } from "@/components/ui/layout";
 import t from "@/components/table/table.module.css";
 import styles from "./insights.module.css";
 
@@ -45,18 +47,16 @@ export function PayReviewView() {
     <>
       <PageHeader
         title="Pay review"
-        lede={
-          data ? (
-            <>
-              <Fig tone="low">{formatNumber(data.counts.below)}</Fig> people are paid at least 20% below the median for
-              their job title in their country, and <Fig tone="high">{formatNumber(data.counts.above)}</Fig> at least
-              20% above. Peer groups need {data.thresholds.min_peers} or more people to count.
-            </>
-          ) : (
-            "People paid far from their peers."
-          )
-        }
+        lede="People paid far from colleagues with the same job title in the same country. Underpaid people are a retention and fairness risk; overpaid ones are worth checking too."
       />
+
+      {data && (
+        <StatRow>
+          <StatCard icon={ArrowDownRight} tone="low" label="Paid 20%+ below peers" value={formatNumber(data.counts.below)} hint="Compa-ratio under 0.80" />
+          <StatCard icon={ArrowUpRight} tone="high" label="Paid 20%+ above peers" value={formatNumber(data.counts.above)} hint="Compa-ratio over 1.20" />
+          <StatCard icon={UsersRound} label="Peer group rule" value={`${data.thresholds.min_peers}+ people`} hint="Same job title, same country" />
+        </StatRow>
+      )}
 
       <Section
         title="People to review"
@@ -126,10 +126,15 @@ export function PayReviewView() {
                   data.employees.map((e) => (
                     <tr key={e.id}>
                       <td>
-                        <Link href={`/employees/${e.id}`} className={t.rowLink}>
-                          {e.full_name}
-                        </Link>
-                        <span className={t.sub}>{e.employee_code}</span>
+                        <span className={t.person}>
+                          <Avatar name={e.full_name} size="sm" />
+                          <span>
+                            <Link href={`/employees/${e.id}`} className={t.rowLink}>
+                              {e.full_name}
+                            </Link>
+                            <span className={t.sub}>{e.employee_code}</span>
+                          </span>
+                        </span>
                       </td>
                       <td>{e.job_title}</td>
                       <td>{e.country_name}</td>

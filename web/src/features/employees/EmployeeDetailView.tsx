@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { Briefcase, Building2, CalendarDays, Hash, Mail, MapPin, Pencil, Trash2, UserRound } from "lucide-react";
 import { useDeleteEmployee, useEmployee, useMeta, useUpdateEmployee } from "@/lib/queries";
 import {
   countryInSentence,
@@ -15,7 +16,8 @@ import {
 } from "@/lib/format";
 import { BandLadder } from "@/components/charts/PayBand";
 import { Button, Callout } from "@/components/ui/controls";
-import { ErrorState, Fig, Loading, Modal, PageHeader, Section } from "@/components/ui/layout";
+import { Avatar, Chip } from "@/components/ui/data";
+import { ErrorState, Grid, Loading, Modal, PageHeader, Section } from "@/components/ui/layout";
 import { ApiError } from "@/lib/api";
 import { EmployeeForm } from "./EmployeeForm";
 import styles from "./employees.module.css";
@@ -50,99 +52,149 @@ export function EmployeeDetailView({ id }: { id: string }) {
   const money = (v: number | null) => formatMoney(v, e.currency);
   const years = yearsSince(e.hired_on);
   const ratio = position.compa_ratio;
-  const tone = ratio !== null && ratio < 0.8 ? "low" : ratio !== null && ratio > 1.2 ? "high" : undefined;
+  const tone = ratio === null ? "neutral" : ratio < 0.8 ? "low" : ratio > 1.2 ? "high" : "ok";
+  const where = countryInSentence(e.country_name);
 
   return (
     <>
-      <PageHeader
-        eyebrow={<Link href="/employees">Employees</Link>}
-        title={e.full_name}
-        lede={
-          <>
-            {e.job_title} in {e.department}, {e.country_name}. Joined {formatDate(e.hired_on)}
-            {years > 0 ? ` (${years} year${years === 1 ? "" : "s"} ago)` : ""}.
-          </>
-        }
-        actions={
-          <>
-            <Button variant="secondary" onPress={() => setEditing(true)} isDisabled={!meta.data}>
-              Edit
-            </Button>
-            <Button variant="secondary" onPress={() => setConfirmingDelete(true)}>
-              Delete
-            </Button>
-          </>
-        }
-      />
+      <div className={styles.crumb}>
+        <Link href="/employees">Employees</Link>
+      </div>
+
+      <section className={styles.profile}>
+        <Avatar name={e.full_name} size="lg" />
+        <div className={styles.profileText}>
+          <h1 className={styles.profileName}>{e.full_name}</h1>
+          <p className={styles.profileRole}>
+            {e.job_title}, {e.department}
+          </p>
+          <div className={styles.chips}>
+            <Chip>
+              <MapPin size={12} aria-hidden="true" /> {e.country_name}
+            </Chip>
+            <Chip>{EMPLOYMENT_LABELS[e.employment_type] ?? e.employment_type}</Chip>
+            <Chip>
+              <CalendarDays size={12} aria-hidden="true" /> {years > 0 ? `${years} year${years === 1 ? "" : "s"}` : "New joiner"}
+            </Chip>
+          </div>
+        </div>
+        <div className={styles.profileActions}>
+          <Button variant="secondary" onPress={() => setEditing(true)} isDisabled={!meta.data}>
+            <Pencil size={15} aria-hidden="true" /> Edit
+          </Button>
+          <Button variant="secondary" onPress={() => setConfirmingDelete(true)}>
+            <Trash2 size={15} aria-hidden="true" /> Delete
+          </Button>
+        </div>
+      </section>
 
       {justCreated && !saved && <Callout tone="success">Employee added.</Callout>}
       {saved && <Callout tone="success">Changes saved.</Callout>}
 
-      <Section title="Pay">
-        <p className={styles.salary}>
-          {money(e.salary)} a year
-          {e.currency !== "USD" && <span className={styles.salaryUsd}>about {formatMoney(e.salary_usd, "USD")}</span>}
-        </p>
-        <p className={styles.position}>
+      <Grid layout="main_side">
+        <Section title="Pay">
+          <div className={styles.payHead}>
+            <div>
+              <p className={styles.salary}>{money(e.salary)}</p>
+              <p className={styles.salaryCaption}>
+                Annual gross salary
+                {e.currency !== "USD" && <> (about {formatMoney(e.salary_usd, "USD")})</>}
+              </p>
+            </div>
+            {position.peers.headcount > 1 && ratio !== null && (
+              <div className={styles.compaBox}>
+                <Chip tone={tone}>{describeCompaRatio(ratio)}</Chip>
+                <span className={styles.compaValue}>Compa-ratio {ratio.toFixed(2)}</span>
+              </div>
+            )}
+          </div>
+
           {position.peers.headcount <= 1 ? (
-            <>
-              Nobody else is a {e.job_title} in {countryInSentence(e.country_name)}, so there is no peer group to compare with yet.
-            </>
+            <p className={styles.position}>
+              Nobody else is a {e.job_title} in {where}, so there is no peer group to compare with yet.
+            </p>
           ) : (
             <>
-              <Fig tone={tone}>{describeCompaRatio(ratio)}</Fig> for {formatNumber(position.peers.headcount)}{" "}
-              {e.job_title}s in {countryInSentence(e.country_name)} (compa-ratio {ratio?.toFixed(2)}). Paid more than{" "}
-              <Fig>{position.percentile}%</Fig> of them.
+              <p className={styles.position}>
+                Compared with {formatNumber(position.peers.headcount)} {e.job_title}s in {where}: paid more than{" "}
+                <strong>{position.percentile}%</strong> of them. Their median is <strong>{money(position.peers.median)}</strong>.
+              </p>
+              <BandLadder
+                currency={e.currency}
+                marker={e.salary}
+                markerLabel={e.full_name}
+                tickCount={2}
+                rows={[
+                  {
+                    key: "peers",
+                    label: `${e.job_title}s`,
+                    detail: `in ${where}`,
+                    band: position.peers,
+                    href: `/employees?country=${e.country_code}&job_title=${encodeURIComponent(e.job_title)}`,
+                  },
+                ]}
+              />
+              {!position.reliable && (
+                <p className={styles.note}>
+                  Fewer than 5 peers, so treat this comparison as indicative; the pay review ignores groups this small.
+                </p>
+              )}
             </>
           )}
-        </p>
-        {position.peers.headcount > 1 && (
-          <BandLadder
-            currency={e.currency}
-            marker={e.salary}
-            markerLabel={e.full_name}
-            rows={[
-              {
-                key: "peers",
-                label: `${e.job_title}s`,
-                detail: `in ${countryInSentence(e.country_name)}`,
-                band: position.peers,
-                href: `/employees?country=${e.country_code}&job_title=${encodeURIComponent(e.job_title)}`,
-              },
-            ]}
-          />
-        )}
-        {!position.reliable && position.peers.headcount > 1 && (
-          <p className={styles.note}>
-            Fewer than 5 peers, so treat this comparison as indicative; the pay review ignores groups this small.
-          </p>
-        )}
-      </Section>
+        </Section>
 
-      <Section title="Details">
-        <dl className={styles.facts}>
-          <dt>Employee code</dt>
-          <dd>{e.employee_code}</dd>
-          <dt>Work email</dt>
-          <dd>
-            <a href={`mailto:${e.email}`}>{e.email}</a>
-          </dd>
-          <dt>Job title</dt>
-          <dd>{e.job_title}</dd>
-          <dt>Department</dt>
-          <dd>{e.department}</dd>
-          <dt>Country</dt>
-          <dd>
-            <Link href={`/countries/${e.country_code}`}>{e.country_name}</Link> (paid in {e.currency})
-          </dd>
-          <dt>Employment type</dt>
-          <dd>{EMPLOYMENT_LABELS[e.employment_type] ?? e.employment_type}</dd>
-          <dt>Hire date</dt>
-          <dd>{formatDate(e.hired_on)}</dd>
-          <dt>Last updated</dt>
-          <dd>{formatDate(e.updated_at)}</dd>
-        </dl>
-      </Section>
+        <Section title="Details">
+          <dl className={styles.details}>
+            <div>
+              <dt>
+                <Hash size={15} aria-hidden="true" /> Employee code
+              </dt>
+              <dd>{e.employee_code}</dd>
+            </div>
+            <div>
+              <dt>
+                <Mail size={15} aria-hidden="true" /> Work email
+              </dt>
+              <dd>
+                <a href={`mailto:${e.email}`}>{e.email}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>
+                <Briefcase size={15} aria-hidden="true" /> Job title
+              </dt>
+              <dd>{e.job_title}</dd>
+            </div>
+            <div>
+              <dt>
+                <Building2 size={15} aria-hidden="true" /> Department
+              </dt>
+              <dd>{e.department}</dd>
+            </div>
+            <div>
+              <dt>
+                <MapPin size={15} aria-hidden="true" /> Country
+              </dt>
+              <dd>
+                <Link href={`/countries/${e.country_code}`}>{e.country_name}</Link>, paid in {e.currency}
+              </dd>
+            </div>
+            <div>
+              <dt>
+                <UserRound size={15} aria-hidden="true" /> Employment
+              </dt>
+              <dd>{EMPLOYMENT_LABELS[e.employment_type] ?? e.employment_type}</dd>
+            </div>
+            <div>
+              <dt>
+                <CalendarDays size={15} aria-hidden="true" /> Hire date
+              </dt>
+              <dd>{formatDate(e.hired_on)}</dd>
+            </div>
+          </dl>
+          <p className={styles.note}>Last updated {formatDate(e.updated_at)}</p>
+        </Section>
+      </Grid>
 
       {meta.data && (
         <Modal title={`Edit ${e.full_name}`} isOpen={editing} onOpenChange={setEditing}>

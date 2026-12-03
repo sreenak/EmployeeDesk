@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import type { EmployeeQuery } from "@/lib/api";
 import { useCreateEmployee, useEmployees, useMeta } from "@/lib/queries";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
+import { UserPlus } from "lucide-react";
 import { Button, SearchField, SelectField } from "@/components/ui/controls";
+import { Avatar, Chip } from "@/components/ui/data";
 import { ErrorState, Loading, Modal, PageHeader, Section } from "@/components/ui/layout";
 import t from "@/components/table/table.module.css";
 import { EmployeeForm } from "./EmployeeForm";
@@ -16,9 +18,8 @@ const ALL = "all";
 const PER_PAGE = 25;
 
 const COLUMNS = [
-  { key: "full_name", label: "Name" },
+  { key: "full_name", label: "Employee" },
   { key: "job_title", label: "Job title" },
-  { key: "department", label: "Department" },
   { key: "country_code", label: "Country" },
   { key: "salary", label: "Annual salary", numeric: true },
   { key: "hired_on", label: "Hired", numeric: true },
@@ -101,7 +102,7 @@ export function EmployeesView() {
         }
         actions={
           <Button variant="primary" onPress={() => setAdding(true)} isDisabled={!meta.data}>
-            Add employee
+            <UserPlus size={17} aria-hidden="true" /> Add employee
           </Button>
         }
       />
@@ -181,14 +182,26 @@ export function EmployeesView() {
                     list.data.data.map((e) => (
                       <tr key={e.id}>
                         <td>
-                          <Link href={`/employees/${e.id}`} className={t.rowLink}>
-                            {e.full_name}
-                          </Link>
-                          <span className={t.sub}>{e.employee_code}</span>
+                          <span className={t.person}>
+                            <Avatar name={e.full_name} size="sm" />
+                            <span>
+                              <Link href={`/employees/${e.id}`} className={t.rowLink}>
+                                {e.full_name}
+                              </Link>
+                              <span className={t.sub}>
+                                {e.employee_code} {e.employment_type === "contractor" && <Chip>Contractor</Chip>}
+                              </span>
+                            </span>
+                          </span>
                         </td>
-                        <td>{e.job_title}</td>
-                        <td>{e.department}</td>
-                        <td>{e.country_name}</td>
+                        <td>
+                          {e.job_title}
+                          <span className={t.sub}>{e.department}</span>
+                        </td>
+                        <td>
+                          {e.country_name}
+                          <span className={t.sub}>{e.currency}</span>
+                        </td>
                         <td className={`${t.num} ${t.strong}`}>{formatMoney(e.salary, e.currency)}</td>
                         <td className={t.num}>{formatDate(e.hired_on)}</td>
                       </tr>

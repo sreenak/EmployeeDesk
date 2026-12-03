@@ -54,8 +54,8 @@
 }
 
 .salary {
-  font-size: var(--text-xl);
-  font-weight: 750;
+  font-size: 2.1rem;
+  font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0;
 }
@@ -68,7 +68,7 @@
 }
 
 .position {
-  margin: 10px 0 18px;
+  margin: 14px 0 16px;
   color: var(--ink-2);
   font-size: 1.05rem;
   max-width: 70ch;
@@ -105,4 +105,120 @@
   .facts dd {
     margin-bottom: 10px;
   }
+}
+
+/* ---------- profile ---------- */
+.crumb {
+  font-size: var(--text-sm);
+  margin-bottom: 12px;
+}
+
+.crumb a {
+  color: var(--ink-2);
+  text-decoration: none;
+  font-weight: 550;
+}
+
+.crumb a:hover {
+  color: var(--accent-ink);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  background-image: linear-gradient(90deg, var(--accent-soft), transparent 45%);
+}
+
+.profileText {
+  flex: 1;
+  min-width: 220px;
+}
+
+.profileName {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.profileRole {
+  margin: 2px 0 10px;
+  color: var(--ink-2);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profileActions {
+  display: flex;
+  gap: 10px;
+}
+
+.payHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.salaryCaption {
+  margin: 2px 0 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.compaBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.compaValue {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.details {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.details > div:last-child {
+  border-bottom: 0;
+}
+
+.details dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.details dd {
+  margin: 0;
+  font-weight: 550;
+  overflow-wrap: anywhere;
 }

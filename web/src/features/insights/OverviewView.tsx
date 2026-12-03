@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { Banknote, TrendingUp, TriangleAlert, Users } from "lucide-react";
 import { useOverview } from "@/lib/queries";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { BandLadder } from "@/components/charts/PayBand";
-import { ErrorState, Fig, Loading, PageHeader, Section } from "@/components/ui/layout";
+import { BarList, StatCard, StatRow } from "@/components/ui/data";
+import { ErrorState, Fig, Grid, Loading, PageHeader, Section } from "@/components/ui/layout";
 import t from "@/components/table/table.module.css";
-import styles from "./insights.module.css";
 
 export function OverviewView() {
   const { data, error, isPending, refetch } = useOverview();
@@ -28,46 +29,78 @@ export function OverviewView() {
   }
 
   const usd = (v: number | null) => formatMoney(v, "USD");
+  const needsReview = data.pay_review.below + data.pay_review.above;
+
   return (
     <>
       <PageHeader
-        title="Pay across the organisation"
+        title="Overview"
         lede={
           <>
-            <Fig>{formatNumber(data.headcount)}</Fig> people in <Fig>{data.countries.length}</Fig> countries. Half
-            earn less than <Fig>{usd(data.median_usd)}</Fig> a year, and annual payroll comes to{" "}
-            <Fig>{formatMoney(data.payroll_usd, "USD", { compact: true })}</Fig>.
+            <Fig>{formatNumber(data.headcount)}</Fig> people in <Fig>{data.countries.length}</Fig> countries. Half earn
+            less than <Fig>{usd(data.median_usd)}</Fig> a year.
           </>
         }
       />
 
-      <div className={styles.attention}>
-        <p>
-          <Fig tone="low">{formatNumber(data.pay_review.below)}</Fig> people are paid at least 20% below the median for
-          their job in their country, and <Fig tone="high">{formatNumber(data.pay_review.above)}</Fig> at least 20% above.
-        </p>
-        <Link href="/pay-review" className={styles.attentionLink}>
-          Open pay review
-        </Link>
-      </div>
+      <StatRow>
+        <StatCard icon={Users} tone="accent" label="Employees" value={formatNumber(data.headcount)} hint={`${data.countries.length} countries, ${data.departments.length} departments`} href="/employees" />
+        <StatCard icon={Banknote} tone="accent" label="Annual payroll" value={formatMoney(data.payroll_usd, "USD", { compact: true })} hint="All countries, in USD" />
+        <StatCard icon={TrendingUp} tone="accent" label="Median salary" value={usd(data.median_usd)} hint="Across the organisation, in USD" />
+        <StatCard
+          icon={TriangleAlert}
+          tone="low"
+          label="Needs pay review"
+          value={formatNumber(needsReview)}
+          hint={`${formatNumber(data.pay_review.below)} below peers, ${formatNumber(data.pay_review.above)} above`}
+          href="/pay-review"
+        />
+      </StatRow>
 
       <Section
-        title="Pay bands by country"
-        description="Converted to US dollars at fixed reference rates so countries can be compared. Select a country for local-currency detail."
-      >
-        <BandLadder
-          currency="USD"
-          rows={data.countries.map((c) => ({
-            key: c.code,
-            label: c.name,
-            detail: `${formatNumber(c.headcount)} people, paid in ${c.currency}`,
-            band: c.usd,
-            href: `/countries/${c.code}`,
-          }))}
-        />
-      </Section>
+          title="Pay bands by country"
+          description="In US dollars at fixed reference rates. Select a country for local-currency detail."
+        >
+          <BandLadder
+            currency="USD"
+            rows={data.countries.map((c) => ({
+              key: c.code,
+              label: c.name,
+              detail: `${formatNumber(c.headcount)} people, paid in ${c.currency}`,
+              band: c.usd,
+              href: `/countries/${c.code}`,
+            }))}
+          />
+        </Section>
 
-      <Section title="Countries in local currency" description="Minimum, average, median and maximum annual salary.">
+      <Grid layout="halves">
+          <Section title="Headcount by country">
+            <BarList
+              colour="var(--cat-1)"
+              items={data.countries.map((c) => ({
+                key: c.code,
+                label: c.name,
+                value: c.headcount,
+                display: formatNumber(c.headcount),
+                href: `/countries/${c.code}`,
+              }))}
+            />
+          </Section>
+          <Section title="Headcount by department">
+            <BarList
+              colour="var(--cat-2)"
+              items={data.departments.map((d) => ({
+                key: d.name,
+                label: d.name,
+                value: d.headcount,
+                display: formatNumber(d.headcount),
+                href: `/employees?department=${encodeURIComponent(d.name)}`,
+              }))}
+            />
+          </Section>
+      </Grid>
+
+      <Section title="Salaries by country" description="Annual gross pay in each country's own currency.">
         <div className={t.wrap}>
           <table className={t.table}>
             <thead>
@@ -90,6 +123,7 @@ export function OverviewView() {
                       <Link href={`/countries/${c.code}`} className={t.rowLink}>
                         {c.name}
                       </Link>
+                      <span className={t.sub}>{c.currency}</span>
                     </td>
                     <td className={t.num}>{formatNumber(c.headcount)}</td>
                     <td className={t.num}>{money(c.local.min)}</td>
