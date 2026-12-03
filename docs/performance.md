@@ -1,6 +1,6 @@
 # Performance notes
 
-## Seeding 10,000 employees
+## Seeding 10,000 employees and a year of attendance
 
 The brief says engineers run the seed regularly, so it has to be fast,
 repeatable and safe to re-run.
@@ -8,8 +8,12 @@ repeatable and safe to re-run.
 **Approach** (`api/app/services/seeding/`)
 
 * `EmployeeGenerator` builds rows in plain Ruby, deterministic from a fixed
-  random seed (same 10,000 people for everyone, every time).
-* `Loader` streams them into Postgres with a single `COPY … FROM STDIN`,
+  random seed (same 10,000 people for everyone, every time), including
+  reporting lines, work mode, allowances and bonus targets.
+* `AttendanceGenerator` adds 12 months of attendance per person (~103,000
+  rows) from a separate random stream, so adding it didn't change the
+  employees.
+* `Loader` streams each table into Postgres with one `COPY … FROM STDIN`,
   inside one transaction after `TRUNCATE … RESTART IDENTITY`, then runs
   `ANALYZE` so the planner has fresh statistics for the insight queries.
   Re-running replaces the data instead of duplicating it, and a failure
@@ -20,20 +24,33 @@ Postgres 16 on the same host):
 
 | Strategy | 10,000 employees |
 |---|---|
-| Generate rows only (no database) | 0.13 s |
-| `Employee.create!` per row (1,000 rows timed, extrapolated) | ~46 s |
-| `insert_all`, batches of 1,000 | 1.42 s |
-| **`COPY` (what `db:seed` uses)** | **~0.5 s** |
+| Generate employee rows only (no database) | 0.21 s |
+| `Employee.create!` per row (1,000 rows timed, extrapolated) | ~57 s |
+| `insert_all`, batches of 1,000 (employees only) | 1.70 s |
+| **`COPY` (what `db:seed` uses): employees, reporting lines and 103,000 attendance months** | **~1.9 s** |
 
-Three consecutive `bin/rails db:seed` runs: 0.52 s, 0.46 s, 0.48 s.
+Before attendance was added, `COPY` loaded the employees alone in ~0.5 s.
+
+**What adding attendance cost, and how it was won back.** The first version
+took 4.6 s. Profiling the stages showed `CSV.generate_line` alone took 1.5 s
+(~13 µs a row) and drawing leave one coin-flip per working day took 0.8 s.
+A minimal CSV encoder (quotes only when needed; tested) and Poisson sampling
+(one random number per draw) brought it to ~1.9 s; the rest is Postgres
+checking constraints and maintaining indexes on 113,000 rows.
+
+**Reporting lines inside one `COPY`.** Managers can appear later in the file
+than their reports. Ids are written explicitly and the self-referencing
+foreign key is checked at the end of the statement, then the id sequence is
+moved past the copied ids (a test checks the next insert gets a fresh id).
 
 Why not `create!`: each row runs validations, a uniqueness query for the
 email and its own INSERT — ~90× slower. Seeded rows are checked against the
 same model validations in `employee_generator_test.rb` instead, so speed
 does not cost correctness.
 
-Scaling: `SEED_COUNT=100000 bin/rails db:seed` uses the same streaming path
-(rows are never all held in memory).
+Scaling: `SEED_COUNT=100000 bin/rails db:seed` uses the same path. Employee
+rows are held in memory while reporting lines are assigned (~5 MB per 10,000
+people); attendance rows are streamed straight into `COPY`.
 
 ## API and query performance
 
@@ -58,19 +75,30 @@ in-process, 10,000 employees, median of 30 requests; same container as above).
 and count) because `OR employee_code ILIKE …` had no trigram index; and the
 pay review built every peer-group median twice (list and totals).
 
-### After
+### After (current, with attendance, reporting lines and pay statements)
 
 | Endpoint | Uncached | Cached | Browser revalidation (304) | JSON → gzip |
 |---|---|---|---|---|
-| Overview | 36.2 ms | 3.1 ms | 2.3 ms | 3.0 → 1.0 KB |
-| Country + job title | 11.4 ms | 3.3 ms | 2.4 ms | 4.4 → 1.1 KB |
-| Compare role | 4.7 ms | 3.0 ms | 2.6 ms | 2.5 → 0.8 KB |
-| Pay review | **15.0 ms** (was 33.6) | 3.3 ms | 1.8 ms | 6.4 → 1.3 KB |
-| Employees, page 1 | 10.2 ms | — | 2.3 ms | 9.7 → 1.4 KB |
-| Employees, search "kim" | **10.7 ms** (was 33.4) | — | 2.4 ms | 9.6 → 1.3 KB |
-| Employees, filter + sort, page 10 | 11.6 ms | — | 1.8 ms | 9.8 → 1.2 KB |
-| Employee detail | 4.5 ms | — | 4.0 ms | 0.6 → 0.4 KB |
-| Meta | 10.1 ms | 2.7 ms | 2.1 ms | 1.8 → 0.6 KB |
+| Overview | 85 ms (see below) | 5.2 ms | 3.3 ms | 6.2 → 1.8 KB |
+| Country + job title | 14.6 ms | 4.5 ms | 3.6 ms | 4.4 → 1.1 KB |
+| Compare role | 5.2 ms | 3.3 ms | 2.3 ms | 2.5 → 0.8 KB |
+| Pay review | **15.0 ms** (was 33.6) | 3.8 ms | 2.6 ms | 6.4 → 1.3 KB |
+| Employees, page 1 | 17.2 ms | — | 2.8 ms | 11.8 → 1.7 KB |
+| Employees, search | **11.4 ms** (was 33.4) | — | 4.0 ms | 11.7 → 1.7 KB |
+| Employees, filter + sort, page 10 | 12.7 ms | — | 2.9 ms | 11.8 → 1.4 KB |
+| Employee detail (+ manager, reports, pay statement) | 14.2 ms | — | 6.4 ms | 3.1 → 0.8 KB |
+| Meta | 11.0 ms | 3.3 ms | 2.5 ms | 1.8 → 0.6 KB |
+
+**The overview's uncached cost.** It now also returns target compensation,
+workforce shape and a 12-month attendance trend over ~103,000 rows. The
+trend query first took 97 ms: it joined every attendance row to salaries and
+did numeric division on all of them. Totals now come from the attendance
+table alone, and only the ~15% of rows with unpaid leave are joined to
+salaries, in `float8`: **39 ms**. The remaining ~45 ms is six small
+aggregates. This cost is paid once per data change; every other request is
+served from the version-keyed cache in ~5 ms or revalidated in ~3 ms. If it
+mattered, the trend could be cached on its own key so salary edits don't
+recompute it.
 
 What changed:
 

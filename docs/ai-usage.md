@@ -34,6 +34,12 @@ note records how it was directed and what was verified rather than trusted.
   can be computed by hand."
 * "Design the UI around what is specific to pay data, not a generic
   dashboard kit. One signature visual, everything else quiet."
+* "Add attendance, leave and reporting lines only as far as they affect pay:
+  monthly attendance, leave balance, loss of pay for unpaid leave, the
+  manager. No leave requests or timesheets."
+* "The dashboard should answer the HR manager at a glance: one colour per
+  measure, values labelled, hover for detail, run the palette validator for
+  any categorical colours."
 
 ## What verification caught
 
@@ -50,10 +56,18 @@ note records how it was directed and what was verified rather than trusted.
 | `32.megabytes` in an environment file fails before ActiveSupport loads | Booting the app |
 | Pay-band axis labels overlapped in the narrow profile column | Screenshot review → fewer ticks in narrow containers |
 | Demo video caption lagged a step behind the screen | Reviewing frames extracted from the recording |
+| Adding attendance slowed seeding from 0.5 s to 4.6 s | Timing each seed stage → `CSV.generate_line` (1.5 s) and per-day coin flips (0.8 s) replaced; ~1.9 s for 113,000 rows |
+| One team head managed 45 team leads | Generator test "nobody has more than eight direct reports" → seniority tree |
+| A contractor managed eight employees | Screenshot review of a profile → contractors rank last, plus a test |
+| `numericality: { in: 0..100 }` is silently ignored on older Rails, so a 101% bonus was accepted | Model test → explicit bounds |
+| The overview's attendance trend took 97 ms | `EXPLAIN ANALYZE` → join only rows with unpaid leave, float maths: 39 ms |
+| Seeded attendance rose every month because people ran out of leave by autumn | Looking at the trend chart → leave spread over the year with seasonal peaks |
+| The manager picker never opened while the search was still loading | Recording the demo → it opens as soon as two characters are typed |
 
 ## Where judgement stayed human
 
 Local vs USD salaries, medians alongside averages, compa-ratio thresholds
-(0.8 / 1.2) and minimum peer group (5), hard delete, and what was left out
-of scope are product decisions recorded in `docs/plan.md` and
+(0.8 / 1.2) and minimum peer group (5), hard delete, how far to go into
+attendance and leave (pay-relevant only), the loss-of-pay rule, and what was
+left out of scope are product decisions recorded in `docs/plan.md` and
 `docs/trade-offs.md` for discussion.
