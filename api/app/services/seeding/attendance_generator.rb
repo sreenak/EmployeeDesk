@@ -2,14 +2,19 @@ module Seeding
   # Deterministic monthly attendance for generated employees: the 12 full
   # months before `today`, starting from the first full month after hire.
   #
-  # Full-time staff take most of their country's paid leave over the year,
-  # a few sick days, and occasionally unpaid leave. Contractors have no paid
+  # Full-time staff take most of their country's paid leave, spread over the
+  # year with peaks in summer and December, a few sick days, and occasionally
+  # unpaid leave. Contractors have no paid
   # leave, so all their time off is unpaid.
   class AttendanceGenerator
     Row = Struct.new(:employee_id, :month, :working_days, :paid_leave_days, :sick_leave_days,
                      :unpaid_leave_days, keyword_init: true)
 
     MONTHS = 12
+    WORKING_DAYS_PER_YEAR = 250
+    # Leave clusters in summer and around the year end; averages ~1 over a year.
+    SEASON = { 1 => 0.8, 2 => 0.8, 3 => 0.9, 4 => 1.0, 5 => 1.0, 6 => 1.1,
+               7 => 1.3, 8 => 1.4, 9 => 0.9, 10 => 0.9, 11 => 0.8, 12 => 1.4 }.freeze
     SICK_DAY_RATE = 0.02 # ~5 days a year
     UNPAID_MONTH_CHANCE = 0.05
     CONTRACTOR_OFF_RATE = 0.05
@@ -51,7 +56,8 @@ module Seeding
         unpaid = days(working, CONTRACTOR_OFF_RATE)
       else
         remaining = month.month == 1 ? (used[month.year] = 0; budget) : budget - used[month.year]
-        paid = [days(working, budget / 230.0 * 1.1), remaining].min.clamp(0, working)
+        rate = budget.to_f / WORKING_DAYS_PER_YEAR * SEASON.fetch(month.month)
+        paid = [days(working, rate), remaining].min.clamp(0, working)
         used[month.year] += paid
         unpaid = @random.rand < UNPAID_MONTH_CHANCE ? 1 + @random.rand(3) : 0
       end
