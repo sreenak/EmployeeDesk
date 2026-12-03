@@ -8,6 +8,7 @@ import { BandLadder } from "@/components/charts/PayBand";
 import { BarList, StatCard, StatRow } from "@/components/ui/data";
 import { ErrorState, Fig, Grid, Loading, PageHeader, Section } from "@/components/ui/layout";
 import t from "@/components/table/table.module.css";
+import { currentUser, firstName, greeting } from "@/lib/session";
 
 export function OverviewView() {
   const { data, error, isPending, refetch } = useOverview();
@@ -34,6 +35,7 @@ export function OverviewView() {
   return (
     <>
       <PageHeader
+        eyebrow={`${greeting()}, ${firstName(currentUser.name)}`}
         title="Overview"
         lede={
           <>

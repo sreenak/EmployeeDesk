@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Globe, LayoutDashboard, Scale, TriangleAlert, Users } from "lucide-react";
+import { Avatar } from "@/components/ui/data";
+import { currentUser } from "@/lib/session";
 import styles from "./Sidebar.module.css";
 
 const NAV = [
@@ -55,6 +57,15 @@ export function Sidebar() {
       <p className={styles.footnote}>
         Salaries are stored in each country&apos;s currency. Cross-country views use fixed USD reference rates.
       </p>
+
+      <section className={styles.user} aria-label="Signed in as" title={currentUser.email}>
+        <Avatar name={currentUser.name} />
+        <span className={styles.userText}>
+          <span className={styles.userName}>{currentUser.name}</span>
+          <span className={styles.userRole}>{currentUser.title}</span>
+          <span className={styles.userRole}>{currentUser.team}</span>
+        </span>
+      </section>
     </aside>
   );
 }
