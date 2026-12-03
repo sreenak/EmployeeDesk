@@ -32,7 +32,7 @@ export function CountriesView() {
               </span>
               <span className={styles.median}>{formatMoney(c.local.median, c.currency)}</span>
               <span className={styles.caption}>
-                median salary, about {formatMoney(c.usd.median, "USD")}
+                median salary{c.currency !== "USD" && <>, about {formatMoney(c.usd.median, "USD")}</>}
               </span>
               <PayBand band={c.usd} domain={[lo, hi]} currency="USD" />
               <span className={styles.foot}>

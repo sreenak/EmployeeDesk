@@ -13,8 +13,11 @@ note records how it was directed and what was verified rather than trusted.
    seeding → insights → UI foundations → pages → deployment.
 3. **Run everything.** Every slice was executed against Postgres, every page
    was opened in a headless browser and screenshotted, and the full
-   add → edit → delete flow was driven through the real UI.
-4. **Check new framework versions against their own docs.** Next.js 16 and
+   add → edit → delete flow was driven through the real UI. The demo video
+   is recorded the same way (`scripts/record_demo.py`).
+4. **Measure before optimising.** A benchmark task recorded a baseline;
+   `EXPLAIN ANALYZE` pointed at the causes; each change was re-measured.
+5. **Check new framework versions against their own docs.** Next.js 16 and
    React Aria Components are newer than the assistant's training data, so
    their bundled docs/type definitions were read before use (e.g. route
    `params` are now a Promise; `Select` uses `value`/`onChange`).
@@ -42,6 +45,11 @@ note records how it was directed and what was verified rather than trusted.
 | Country page's "average for a job title" was empty until a click | Screenshot review → defaults to the most common role |
 | Pay review rendered 100 rows at once | Screenshot review → 25 + "Show more" |
 | Sentences read "in United States" | Screenshot review → `countryInSentence` |
+| Search scanned the whole table twice; pay review computed peer medians twice | `EXPLAIN ANALYZE` after the baseline benchmark |
+| A cache key of row count + latest `updated_at` repeats after deletes | Model test → explicit `data_versions` counter bumped in the write transaction |
+| `32.megabytes` in an environment file fails before ActiveSupport loads | Booting the app |
+| Pay-band axis labels overlapped in the narrow profile column | Screenshot review → fewer ticks in narrow containers |
+| Demo video caption lagged a step behind the screen | Reviewing frames extracted from the recording |
 
 ## Where judgement stayed human
 

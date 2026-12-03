@@ -41,6 +41,7 @@ remains independently usable and testable.
 | Models | `app/models/{employee,country}.rb` | Validation, normalisation, currency/USD |
 | Serializer | `app/serializers/employee_serializer.rb` | The JSON contract, explicit |
 | Queries | `app/queries/insights/*` | Read-side aggregates in SQL (`PERCENTILE_CONT`, `width_bucket`) |
+| Caching | `CachedJson`, `Insights::Cache`, `DataVersion` | ETag / 304 and server-side payload cache, keyed on a data version bumped in every write transaction |
 | Seeding | `app/services/seeding/*` | Deterministic generator + `COPY` loader |
 
 Writes go through ActiveRecord (validations); reads for insights go straight
@@ -57,6 +58,10 @@ erDiagram
     string currency "ISO 4217"
     decimal usd_per_unit "reporting reference rate"
   }
+  DATA_VERSIONS {
+    string name PK "employees"
+    bigint version "bumped on every write"
+  }
   EMPLOYEES {
     bigint id PK
     string employee_code "generated: EMP-000123"
@@ -71,7 +76,8 @@ erDiagram
   }
 ```
 
-Indexes: `(country_code, job_title)`, `(job_title, country_code)`,
+Indexes: covering `(country_code, job_title, salary)` and
+`(job_title, country_code, salary)` (index-only percentile scans),
 `department`, unique `employee_code`, unique `lower(email)`, trigram GIN on
 `full_name` and `email`. Check constraints: `salary > 0`, allowed
 `employment_type`, positive `usd_per_unit`.
@@ -82,8 +88,8 @@ Indexes: `(country_code, job_title)`, `(job_title, country_code)`,
 |---|---|
 | `src/app/` | Routes (thin server components that render feature views) |
 | `src/features/employees/` | List, detail, form + zod schema |
-| `src/features/insights/` | Overview, country, compare roles, pay review |
-| `src/components/ui/` | Design system on React Aria Components |
+| `src/features/insights/` | Overview, countries, country, compare roles, pay review |
+| `src/components/ui/` | Design system on React Aria Components; stat tiles, avatars, chips, bar lists |
 | `src/components/charts/` | Pay band / band ladder (HTML + tested geometry), histogram (Observable Plot) |
 | `src/lib/` | Typed API client, query hooks, formatting |
 
