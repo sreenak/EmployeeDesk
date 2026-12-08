@@ -15,4 +15,5 @@
 - [ ] README or `docs/` updated if setup, the API or behaviour changed
 - [ ] New migrations made with `bin/rails generate migration`; no existing migration edited
 - [ ] No secrets, `.env` files or passwords committed
-- [ ] Claude review run (`/code-review <PR number> --comment`) and every comment fixed or answered
+- [ ] Every Claude review comment fixed or answered
+- [ ] Approvals match `.claude/approvals.yml` (business code: 2 developers besides the author)

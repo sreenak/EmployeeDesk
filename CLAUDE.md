@@ -18,8 +18,21 @@ pull requests against the "Review rules" below.
   `main` with `git pull --rebase origin main` and run the checks below.
 - Keep pull requests small, under about 400 changed lines where possible.
   Split large features into several pull requests.
-- Fill in the pull request template. Every pull request needs a Claude review
-  (`/code-review <PR number> --comment`) and the approval of one other developer.
+- Fill in the pull request template.
+- Who must approve depends on what the pull request changes.
+  `.claude/approvals.yml` sets this, and when a pull request touches several
+  kinds of files, the strictest one applies:
+
+  | Change | Approval needed |
+  |---|---|
+  | Docs only (`README.md`, `docs/`) | The developer who made it. Claude may open these pull requests; a developer then approves |
+  | Styles only (`*.css`) | The developer who made it |
+  | Other code, 20 lines or fewer, Claude's review passes | The developer who made it |
+  | Other code (larger, or the review fails) | 1 developer besides the author |
+  | Business code: `api/app`, `api/db`, `api/config`, `api/lib`, `web/src/lib`, `web/src/features/auth` | 2 developers besides the author |
+  | Review rules, `CLAUDE.md`, `.github/` | 1 developer besides the author |
+
+- Claude reviews code pull requests and comments, but never approves them.
 - The author fixes or answers every review comment before merging. Use
   "Squash and merge".
 - Delete the branch after merging.
