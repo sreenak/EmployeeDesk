@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 import "@fontsource-variable/public-sans";
 import "./globals.css";
 import { Providers } from "./providers";
-import { TopNav } from "@/components/TopNav";
-import styles from "./layout.module.css";
+import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
   title: { default: "EmployeeDesk", template: "%s · EmployeeDesk" },
@@ -16,17 +15,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <Providers>
-          <a href="#main" className={styles.skip}>
-            Skip to content
-          </a>
-          <TopNav />
-          <main id="main" className={styles.main}>
-            {children}
-          </main>
-          <footer className={styles.footer}>
-            Salaries are stored in each country&apos;s currency. Cross-country views use fixed USD reference rates.
-            Pay amounts are gross, before tax.
-          </footer>
+          <AppShell>{children}</AppShell>
         </Providers>
       </body>
     </html>

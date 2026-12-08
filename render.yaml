@@ -17,6 +17,10 @@ services:
         generateValue: true
       - key: SEED_IF_EMPTY
         value: "true"
+      # Password for the seeded HR sign-in (ananya.rao@employeedesk.example).
+      # Render asks for it when the Blueprint is created.
+      - key: HR_DEMO_PASSWORD
+        sync: false
 
   - type: web
     name: employeedesk-web

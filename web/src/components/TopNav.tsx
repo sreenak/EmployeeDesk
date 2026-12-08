@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Globe, LayoutDashboard, Scale, TriangleAlert, Users } from "lucide-react";
+import { Globe, LayoutDashboard, LogOut, Scale, TriangleAlert, Users } from "lucide-react";
 import { Avatar } from "@/components/ui/data";
-import { currentUser } from "@/lib/session";
+import { useAuth, useCurrentUser } from "@/features/auth/AuthProvider";
 import styles from "./TopNav.module.css";
 
 const NAV = [
@@ -33,6 +33,8 @@ export function BrandMark({ className }: { className?: string }) {
 
 export function TopNav() {
   const pathname = usePathname() ?? "/";
+  const currentUser = useCurrentUser();
+  const { signOut } = useAuth();
   return (
     <header className={styles.bar}>
       <div className={styles.inner}>
@@ -63,6 +65,9 @@ export function TopNav() {
             <span className={styles.userRole}>{currentUser.title}</span>
           </span>
           <Avatar name={currentUser.name} />
+          <button type="button" className={styles.signOut} onClick={() => void signOut()} aria-label="Sign out" title="Sign out">
+            <LogOut size={17} strokeWidth={2} aria-hidden="true" />
+          </button>
         </section>
       </div>
     </header>

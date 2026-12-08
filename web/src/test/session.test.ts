@@ -1,11 +1,24 @@
-import { describe, expect, it } from "vitest";
-import { currentUser, firstName, greeting } from "@/lib/session";
+import { afterEach, describe, expect, it } from "vitest";
+import { clearToken, firstName, getToken, greeting, safeNextPath, setToken } from "@/lib/session";
+
+afterEach(() => localStorage.clear());
 
 describe("session", () => {
-  it("has a signed-in HR user with the fields the shell shows", () => {
-    expect(currentUser.name).not.toBe("");
-    expect(currentUser.title).not.toBe("");
-    expect(currentUser.email).toContain("@");
+  it("keeps the bearer token in localStorage until cleared", () => {
+    expect(getToken()).toBeNull();
+    setToken("abc");
+    expect(getToken()).toBe("abc");
+    clearToken();
+    expect(getToken()).toBeNull();
+  });
+
+  it("only follows same-origin paths after sign-in", () => {
+    expect(safeNextPath("/employees?q=rao")).toBe("/employees?q=rao");
+    expect(safeNextPath(null)).toBe("/");
+    expect(safeNextPath("https://evil.example")).toBe("/");
+    expect(safeNextPath("//evil.example")).toBe("/");
+    expect(safeNextPath("/\\evil.example")).toBe("/");
+    expect(safeNextPath("/login")).toBe("/");
   });
 
   it("uses the first word of the name", () => {

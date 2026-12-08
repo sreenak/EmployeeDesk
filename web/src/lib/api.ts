@@ -9,6 +9,7 @@ import type {
   PayReview,
   RoleComparison,
 } from "./types";
+import { clearToken, getToken, SIGNED_OUT_EVENT, type SessionUser } from "./session";
 
 /** Error raised for any non-2xx API response, carrying field errors when present. */
 export class ApiError extends Error {
@@ -35,11 +36,24 @@ export function toQueryString(query: Query = {}): string {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getToken();
   const response = await fetch(`/api${path}`, {
     ...init,
-    headers: { Accept: "application/json", "Content-Type": "application/json", ...init.headers },
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...init.headers,
+    },
   });
   if (response.status === 204) return undefined as T;
+
+  // A token the API no longer accepts (expired, signed out elsewhere): drop it
+  // and let the app send the user back to sign in.
+  if (response.status === 401 && token) {
+    clearToken();
+    window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+  }
 
   const body = await response.json().catch(() => null);
   if (!response.ok) {
@@ -67,7 +81,17 @@ export interface EmployeeQuery extends Query {
   per_page?: number;
 }
 
+export interface SignInResponse {
+  token: string;
+  expires_at: string;
+  user: SessionUser;
+}
+
 export const api = {
+  signIn: (email: string, password: string) =>
+    request<SignInResponse>("/session", { method: "POST", body: JSON.stringify({ email, password }) }),
+  me: () => request<{ user: SessionUser; expires_at: string }>("/session"),
+  signOut: () => request<void>("/session", { method: "DELETE" }),
   meta: () => request<Meta>("/meta"),
   employees: (query: EmployeeQuery) => request<Paginated<Employee>>(`/employees${toQueryString(query)}`),
   employee: (id: number | string) => request<EmployeeDetail>(`/employees/${id}`),
