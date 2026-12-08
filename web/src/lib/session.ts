@@ -1,25 +1,53 @@
 /**
- * The signed-in HR user.
+ * The signed-in HR user and their bearer token.
  *
- * Authentication is out of scope for this assessment, so the portal behaves as
- * if one HR manager is already signed in. Everything that shows "who is using
- * the app" reads from here, so swapping in a real session later (e.g. from an
- * auth provider) only touches this file. The defaults can be overridden at
- * build time with NEXT_PUBLIC_HR_* variables.
+ * POST /api/session returns a token, which is kept in localStorage and sent
+ * as "Authorization: Bearer <token>" on every API call (see lib/api.ts). The
+ * API stores only a digest and expires it after 12 hours or on sign-out.
  */
 export interface SessionUser {
+  id: number;
   name: string;
   title: string;
   team: string;
   email: string;
 }
 
-export const currentUser: SessionUser = {
-  name: process.env.NEXT_PUBLIC_HR_NAME || "Ananya Rao",
-  title: process.env.NEXT_PUBLIC_HR_TITLE || "HR Manager",
-  team: process.env.NEXT_PUBLIC_HR_TEAM || "People Operations",
-  email: process.env.NEXT_PUBLIC_HR_EMAIL || "ananya.rao@employeedesk.example",
-};
+const TOKEN_KEY = "employeedesk.token";
+
+/** Fired on window when the API rejects the token, so the app can return to /login. */
+export const SIGNED_OUT_EVENT = "employeedesk:signed-out";
+
+function storage(): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage;
+  } catch {
+    return null; // storage disabled (e.g. some private modes)
+  }
+}
+
+export function getToken(): string | null {
+  return storage()?.getItem(TOKEN_KEY) ?? null;
+}
+
+export function setToken(token: string): void {
+  storage()?.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken(): void {
+  storage()?.removeItem(TOKEN_KEY);
+}
+
+/**
+ * Where to go after signing in: only a same-origin path, so ?next= cannot
+ * send someone to another site.
+ */
+export function safeNextPath(next: string | null | undefined): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\") || next.startsWith("/login")) {
+    return "/";
+  }
+  return next;
+}
 
 export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? name;

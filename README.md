@@ -32,7 +32,7 @@ app by [`scripts/record_demo.py`](scripts/record_demo.py), so it can be re-recor
 | Min / max / average salary in a country | **Countries**, each **country** page (stat tiles), and the **Overview** table |
 | Average salary for a job title in a country | **Country** page → *Average salary for a job title* |
 | Other useful metrics | **At-a-glance overview**: headcount, payroll, total target pay, median salary, attendance trend with pay lost to unpaid leave, work modes, people furthest below peers. Plus median and quartiles, salary distribution, pay bands per role and department, payroll, headcount by country and department, **compare roles** across countries in USD, **compa-ratio** and percentile per employee, **pay review** of people paid ≥20% below/above peers |
-| HR portal, signed-in user | No login form (auth is out of scope); the portal shows the signed-in HR manager in the top bar and greets them on the overview. Set `NEXT_PUBLIC_HR_NAME`, `_TITLE`, `_TEAM`, `_EMAIL` at build time to change it |
+| HR portal, signed-in user | **HR sign-in** at `/login` (email + password). Every API route needs a bearer token from `POST /api/session`; tokens are stored only as SHA-256 digests, expire after 12 hours and are revoked on sign-out; sign-in is rate-limited to 10 tries per 3 minutes per IP. The top bar shows the signed-in HR user with a sign-out button, and the overview greets them |
 | Seed 10,000 employees fast | `bin/rails db:seed`: Postgres `COPY`, deterministic, idempotent. **~1.9 s** for 10,000 employees with reporting lines and 103,000 attendance months (employees alone: ~0.5 s) |
 
 | Countries | Country insights |
@@ -69,7 +69,8 @@ Measured on 10,000 employees ([full numbers and method](docs/performance.md)):
 docker compose up --build
 ```
 
-Open **http://localhost:3000**. The API (http://localhost:3001) creates the
+Open **http://localhost:3000** and sign in as **`ananya.rao@employeedesk.example`** / **`employeedesk-demo`**
+(set `HR_DEMO_PASSWORD` to change it). The API (http://localhost:3001) creates the
 database and seeds 10,000 employees on first start, and keeps your edits on
 later starts. `docker compose down -v` removes everything.
 
@@ -90,6 +91,9 @@ npm install
 npm run dev
 ```
 
+Seeding also creates the HR sign-in above (`HR_DEMO_PASSWORD` sets its password the first time; an existing
+account is never reset).
+
 Database settings default to `postgres` / `postgres` on `localhost:5432`;
 override with `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`.
 
@@ -109,8 +113,8 @@ Names are combinations of `api/db/seeds/data/first_names.txt` and
 ## Tests
 
 ```bash
-cd api && bin/rails test     # 94 tests: models, API, insights (hand-checked numbers), payroll, caching, seeding
-cd web && npm test           # 47 tests: formatting, chart geometry, components, profile sections, form + schema, API client, session
+cd api && bin/rails test     # 107 tests: models, API, HR sign-in, insights (hand-checked numbers), payroll, caching, seeding
+cd web && npm test           # 53 tests: formatting, chart geometry, components, profile sections, form + schema, API client, session, sign-in
 ```
 
 CI runs both, plus a type check, a production build and a timed seed
@@ -124,8 +128,12 @@ minutes idle; the first request wakes them in about a minute.
 
 ## API
 
+Every route below except `POST /api/session` needs `Authorization: Bearer <token>`; without it the API answers `401`.
+
 | Method | Path | |
 |---|---|---|
+| POST | `/api/session` `{ email, password }` | Sign in: `201` with `{ token, expires_at, user }`, `401` for a wrong email or password, `429` when rate-limited |
+| GET / DELETE | `/api/session` | The signed-in HR user / sign out (revokes the token) |
 | GET | `/api/employees?q=&country=&job_title=&department=&work_mode=&manager_id=&sort=&direction=&page=&per_page=` | Paginated list |
 | GET | `/api/employees/:id` | Employee, manager, direct reports, pay position (peer band, compa-ratio, percentile), target pay, 12 months of attendance with loss of pay, leave balance |
 | POST / PATCH / DELETE | `/api/employees(/:id)` | Create / update / delete; `422` with field errors |

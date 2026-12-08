@@ -111,6 +111,29 @@
   font-size: var(--text-sm);
 }
 
+.signOut {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--nav-ink);
+  cursor: pointer;
+}
+
+.signOut:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--nav-ink-strong);
+}
+
+.signOut:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
 .userRole {
   font-size: var(--text-xs);
   color: #8fb3ae;

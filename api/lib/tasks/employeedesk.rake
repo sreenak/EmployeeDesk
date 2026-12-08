@@ -2,6 +2,7 @@ namespace :employeedesk do
   desc "Seed employees only if the table is empty (used on container start)"
   task seed_if_empty: :environment do
     Country.sync_reference!
+    HrUser.ensure_demo!
     if Employee.exists?
       puts "Employees already present (#{Employee.count}); skipping seed"
     else

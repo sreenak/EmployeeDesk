@@ -6,6 +6,8 @@ gem "rails", "~> 8.0.0"
 gem "pg", "~> 1.5"
 gem "puma", ">= 6.0"
 gem "csv"
+# has_secure_password for HR sign-in
+gem "bcrypt", "~> 3.1"
 
 group :development, :test do
   gem "debug", platforms: %i[mri windows], require: "debug/prelude"

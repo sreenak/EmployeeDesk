@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::API
+  include Authentication
+
   rescue_from ActiveRecord::RecordNotFound do |e|
     render_error :not_found, "not_found", "#{e.model || 'Record'} not found"
   end

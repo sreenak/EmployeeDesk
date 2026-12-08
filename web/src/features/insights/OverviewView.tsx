@@ -11,7 +11,8 @@ import { Avatar, StatCard, StatRow } from "@/components/ui/data";
 import { ErrorState, Fig, Grid, Loading, PageHeader, Section } from "@/components/ui/layout";
 import c from "@/components/charts/charts.module.css";
 import t from "@/components/table/table.module.css";
-import { currentUser, firstName, greeting } from "@/lib/session";
+import { useCurrentUser } from "@/features/auth/AuthProvider";
+import { firstName, greeting } from "@/lib/session";
 import styles from "./insights.module.css";
 
 const WORK_MODE_COLOURS: Record<string, string> = { onsite: "var(--cat-1)", hybrid: "var(--cat-2)", remote: "var(--cat-3)" };
@@ -19,6 +20,7 @@ const WORK_MODE_COLOURS: Record<string, string> = { onsite: "var(--cat-1)", hybr
 export function OverviewView() {
   const { data, error, isPending, refetch } = useOverview();
   const review = usePayReview({ direction: "below", limit: 5 });
+  const currentUser = useCurrentUser();
 
   if (isPending) return <Loading label="Loading pay across the organisation…" />;
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />;

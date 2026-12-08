@@ -25,6 +25,8 @@ services:
       # Demo-only secret. For anything public: openssl rand -hex 64
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-demo-only-secret-change-me-0123456789abcdef0123456789abcdef}
       SEED_IF_EMPTY: "true"
+      # Seeded HR sign-in: ananya.rao@employeedesk.example / this password
+      HR_DEMO_PASSWORD: ${HR_DEMO_PASSWORD:-employeedesk-demo}
     ports:
       - "3001:3001"
     depends_on:
