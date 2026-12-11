@@ -1,0 +1,28 @@
+version: 1
+mode: observe
+rules:
+  - purpose: "Code that is not business logic, docs or styles takes one developer besides the author. A small change (20 lines or fewer) that passes Claude's review needs only its author."
+    paths: ["**", "!README.md", "!docs/**", "!**/*.css"]
+    verdict: { claude: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }  # holds on a failed review, and when the review has no result
+    # Once enforced, nobody can clear a Code Review finding by resolving its thread until a rule says who may. To allow that, delete the first "# " on each of the next two lines:
+    # findings:
+    #   resolution: [humans, "!pr/authors"]  # any developer except the author
+    override:
+      - { if: "pr/diff_lines <= 20 AND claude/code_review = pass", verdict: { claude: comments, seats: 1 } }
+
+  - purpose: "Business code (API models, controllers, queries, services, database, config, sign-in and pay rules, the web API client and sign-in) takes two developers besides the author, whatever its size."
+    paths: ["api/app/**", "api/db/**", "api/config/**", "api/lib/**", "web/src/lib/**", "web/src/features/auth/**"]
+    verdict: { claude: comments, seats: [{ count: 2, from: [humans, "!pr/authors"] }] }
+
+  - purpose: "Docs (README and docs/): the developer who made the change is enough. When Claude opened the pull request, one developer approves it."
+    paths: ["README.md", "docs/**"]
+    verdict: { claude: comments, seats: 1 }
+
+  - purpose: "Styles (CSS files): the developer who made the change is enough."
+    paths: ["**/*.css"]
+    verdict: { claude: comments, seats: 1 }
+
+  - purpose: "The review rules, team rules and CI always take one developer besides the author."
+    paths: ["**/.claude/**", "**/REVIEW.md", "**/.gitattributes", "**/.gitmodules", "CLAUDE.md", "**/AGENTS.md", ".github/**", "**/CODEOWNERS"]
+    nested: inherit
+    verdict: { claude: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }
